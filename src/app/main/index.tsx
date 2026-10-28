@@ -25,9 +25,7 @@ export default function Main() {
       devices={DEVICES}
       onPressSettings={() => router.push('/setting')}
       onPressOuting={() => router.push('/outing')}
-      onPressVoice={() => {
-        // TODO: 음성 명령 화면 연결
-      }}
+      onPressVoice={() => router.push('/speaking')}
       onPressDevices={() => {
         // TODO: 기기 제어 화면 연결
       }}
