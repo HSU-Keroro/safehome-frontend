@@ -9,6 +9,7 @@
  *       <View style={{ backgroundColor: colors.blue.normal }} />
  */
 export const colors = {
+  background: '#FFFFFF',
   white: {
     light: '#FFFFFF',
     lightHover: '#FFFFFF',
@@ -95,5 +96,6 @@ export const colors = {
   box: {
     text: '#B04628',
     background: '#FFF6EA',
+    border: '#D9822B',
   },
 } as const;
