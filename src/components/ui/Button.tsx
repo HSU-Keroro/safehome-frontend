@@ -7,11 +7,15 @@ import { colors } from '@/constants/Colors';
  *  - primary   : 검정 배경 (주요 행동)
  *  - secondary : 회색 배경
  *  - outline   : 흰 배경 + 테두리
+ *  - accent    : 주황 배경 (회원가입 등)
  * 사용: <Button label="완료" onPress={...} />
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'outline';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'accent';
 
-const VARIANTS: Record<ButtonVariant, { container: ViewStyle; textColor: string }> = {
+const VARIANTS: Record<
+  ButtonVariant,
+  { container: ViewStyle; pressed?: ViewStyle; textColor: string }
+> = {
   primary: {
     container: { backgroundColor: colors.black.normal },
     textColor: colors.white.normal,
@@ -32,22 +36,35 @@ const VARIANTS: Record<ButtonVariant, { container: ViewStyle; textColor: string 
     },
     textColor: colors.black.normal,
   },
+  accent: {
+    container: { backgroundColor: colors.orange.normal },
+    pressed: { backgroundColor: colors.orange.normalActive },
+    textColor: colors.white.normal,
+  },
 };
 
 type Props = {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ label, onPress, variant = 'primary', style }: Props) {
+export function Button({ label, onPress, variant = 'primary', disabled, style }: Props) {
   const v = VARIANTS[variant];
 
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.button, v.container, pressed && styles.pressed, style]}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        v.container,
+        pressed && (v.pressed ?? styles.pressed),
+        disabled && styles.disabled,
+        style,
+      ]}
     >
       <Text variant="bold24" color={v.textColor}>
         {label}
@@ -65,5 +82,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });
