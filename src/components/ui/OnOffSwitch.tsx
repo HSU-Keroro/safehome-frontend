@@ -5,14 +5,17 @@ import { colors } from '@/constants/Colors';
 /**
  * 켜짐(초록) / 꺼짐(빨강) 스위치. 색과 함께 글자를 넣어 색만으로 구분하지 않게 한다.
  * 사용: <OnOffSwitch label="큰 글자" value={on} onChange={setOn} />
+ *       <OnOffSwitch label="커튼" value={open} onChange={setOpen} onLabel="열림" offLabel="닫힘" />
  */
 type Props = {
   label: string;
   value: boolean;
   onChange: (value: boolean) => void;
+  onLabel?: string;
+  offLabel?: string;
 };
 
-export function OnOffSwitch({ label, value, onChange }: Props) {
+export function OnOffSwitch({ label, value, onChange, onLabel = '켜짐', offLabel = '꺼짐' }: Props) {
   return (
     <Pressable
       onPress={() => onChange(!value)}
@@ -23,7 +26,7 @@ export function OnOffSwitch({ label, value, onChange }: Props) {
       style={({ pressed }) => [styles.track, value ? styles.on : styles.off, pressed && styles.pressed]}
     >
       <Text variant="bold20" color={colors.white.normal} style={styles.label}>
-        {value ? '켜짐' : '꺼짐'}
+        {value ? onLabel : offLabel}
       </Text>
       <View style={styles.thumb} />
     </Pressable>

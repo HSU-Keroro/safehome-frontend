@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
-import { OnOffSwitch } from '@/features/setting/components/OnOffSwitch';
+import { OnOffSwitch } from '@/components/ui/OnOffSwitch';
 import { SettingRow } from '@/features/setting/components/SettingRow';
 import { SettingSection } from '@/features/setting/components/SettingSection';
 import type { AccessibilitySettings, RoutineSummary, UserProfile } from '@/features/setting/types';
