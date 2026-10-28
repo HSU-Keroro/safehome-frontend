@@ -98,4 +98,10 @@ export const colors = {
     background: '#FFF6EA',
     border: '#D9822B',
   },
+
+  // TODO: 피그마 값으로 확인 (스크린샷에서 추출한 근사값)
+  orange: {
+    normal: '#E46A45',
+    normalActive: '#B4482A',
+  },
 } as const;
