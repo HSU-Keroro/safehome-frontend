@@ -23,9 +23,7 @@ export default function Main() {
       mode="home"
       alert={ALERT}
       devices={DEVICES}
-      onPressSettings={() => {
-        // TODO: 설정 화면 연결
-      }}
+      onPressSettings={() => router.push('/setting')}
       onPressOuting={() => router.push('/outing')}
       onPressVoice={() => {
         // TODO: 음성 명령 화면 연결
