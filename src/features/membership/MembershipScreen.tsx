@@ -8,6 +8,7 @@ import { calcAge, formatBirth, nextBirthDigits } from '@/features/membership/bir
 import { Checkbox } from '@/features/membership/components/Checkbox';
 import { FormField } from '@/features/membership/components/FormField';
 import { UnderlineInput } from '@/features/membership/components/UnderlineInput';
+import { formatPhone, isValidPhone, nextPhoneDigits } from '@/features/membership/phone';
 import type { SignupForm } from '@/features/membership/types';
 
 const INITIAL_FORM: SignupForm = {
@@ -19,6 +20,7 @@ const INITIAL_FORM: SignupForm = {
   height: '',
   weight: '',
   medicalHistory: '',
+  guardianPhone: '',
   agreeTerms: false,
   agreePrivacy: false,
 };
@@ -37,11 +39,14 @@ export function MembershipScreen({ onSubmit }: Props) {
 
   const age = calcAge(form.birth);
   const agreeAll = form.agreeTerms && form.agreePrivacy;
+  // 보호자 연락처는 선택 항목 — 비어 있거나, 입력했다면 올바른 번호여야 함
+  const guardianPhoneOk = form.guardianPhone === '' || isValidPhone(form.guardianPhone);
   const canSubmit =
     form.name.trim() !== '' &&
     form.postcode !== '' &&
     form.address !== '' &&
     age !== null &&
+    guardianPhoneOk &&
     agreeAll;
 
   return (
@@ -127,6 +132,21 @@ export function MembershipScreen({ onSubmit }: Props) {
               value={form.medicalHistory}
               onChangeText={(v) => update('medicalHistory', v)}
             />
+          </FormField>
+
+          <FormField label="보호자 연락처">
+            <UnderlineInput
+              placeholder="010-0000-0000"
+              keyboardType="phone-pad"
+              textContentType="telephoneNumber"
+              value={formatPhone(form.guardianPhone)}
+              onChangeText={(v) => update('guardianPhone', nextPhoneDigits(form.guardianPhone, v))}
+            />
+            {!guardianPhoneOk && (
+              <Text variant="regular15" color={colors.red.normal}>
+                휴대폰 번호를 끝까지 입력해 주세요.
+              </Text>
+            )}
           </FormField>
 
           <View style={styles.agreements}>

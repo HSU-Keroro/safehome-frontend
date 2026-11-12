@@ -5,12 +5,15 @@ export type RoutineSummary = {
   devices: string[];
 };
 
-/** 접근성 설정 */
+/** 접근성 설정 (켜짐 / 꺼짐) */
 export type AccessibilitySettings = {
   largeText: boolean;
-  voiceGuide: boolean;
   highContrast: boolean;
+  voiceGuide: boolean;
 };
+
+/** 음성 안내 속도 */
+export type VoiceSpeed = 'slow' | 'normal' | 'fast';
 
 /** 설정 화면에 보여줄 개인 정보 */
 export type UserProfile = {
@@ -21,4 +24,10 @@ export type UserProfile = {
   height: number;
   weight: number;
   medicalHistory: string;
+};
+
+/** 보호자 연락처 */
+export type Guardian = {
+  name: string;
+  phone: string;
 };

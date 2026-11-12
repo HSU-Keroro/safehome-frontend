@@ -10,4 +10,5 @@ export type SignupForm = {
   medicalHistory: string;
   agreeTerms: boolean;
   agreePrivacy: boolean;
+  guardianPhone: string; // 숫자만 저장 (예: 01012345678)
 };

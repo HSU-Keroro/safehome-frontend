@@ -1,7 +1,13 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { SettingScreen } from '@/features/setting/SettingScreen';
-import type { AccessibilitySettings, RoutineSummary, UserProfile } from '@/features/setting/types';
+import { SettingScreen } from '@/features/setting/components/SettingScreen';
+import type {
+  AccessibilitySettings,
+  Guardian,
+  RoutineSummary,
+  UserProfile,
+  VoiceSpeed,
+} from '@/features/setting/types';
 
 // TODO: 사용자 정보 · 설정 API 로 교체
 const ROUTINES: RoutineSummary[] = [
@@ -17,25 +23,33 @@ const PROFILE: UserProfile = {
   weight: 123,
   medicalHistory: '',
 };
+const GUARDIAN: Guardian = {
+  name: '구루미',
+  phone: '010-1234-5678',
+};
 
 export default function Setting() {
   const [accessibility, setAccessibility] = useState<AccessibilitySettings>({
     largeText: true,
-    voiceGuide: false,
-    highContrast: true,
+    highContrast: false,
+    voiceGuide: true,
   });
+  const [voiceSpeed, setVoiceSpeed] = useState<VoiceSpeed>('slow');
 
   return (
     <SettingScreen
       routines={ROUTINES}
       accessibility={accessibility}
+      voiceSpeed={voiceSpeed}
       voiceRecordLabel="저장 안 함"
       profile={PROFILE}
+      guardian={GUARDIAN}
       onPressBack={() => router.back()}
       onPressRoutine={() => {
         // TODO: 루틴 편집 화면 연결
       }}
       onChangeAccessibility={(key, value) => setAccessibility((prev) => ({ ...prev, [key]: value }))}
+      onChangeVoiceSpeed={setVoiceSpeed}
       onPressVoiceRecord={() => {
         // TODO: 음성 기록 보관 설정 화면 연결
       }}

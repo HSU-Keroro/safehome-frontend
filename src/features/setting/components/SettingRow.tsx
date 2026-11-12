@@ -6,18 +6,22 @@ import { colors } from '@/constants/Colors';
 
 /**
  * 설정 한 줄 (회색 라벨 + 값)
- *  - value    : 글자 값. onPress 가 있으면 › 를 붙여 누를 수 있게 한다
- *  - children : 스위치처럼 글자가 아닌 값
+ *  - value      : 글자 값. onPress 가 있으면 › 를 붙여 누를 수 있게 한다
+ *  - valueColor : 값 글자색 (기본: 누를 수 있으면 회색, 아니면 검정)
+ *  - children   : 스위치처럼 글자가 아닌 값
  * 사용: <SettingRow label="외출 루틴" value="가스·조명·도어락" onPress={...} />
  */
 type Props = {
   label: string;
   value?: string;
+  valueColor?: string;
   onPress?: () => void;
   children?: ReactNode;
 };
 
-export function SettingRow({ label, value, onPress, children }: Props) {
+export function SettingRow({ label, value, valueColor, onPress, children }: Props) {
+  const textColor = valueColor ?? (onPress ? colors.white.darker : colors.black.normal);
+
   const content = (
     <>
       <Text variant="medium20" color={colors.white.darker} style={styles.label}>
@@ -25,11 +29,7 @@ export function SettingRow({ label, value, onPress, children }: Props) {
       </Text>
       <View style={styles.value}>
         {children ?? (
-          <Text
-            variant="medium20"
-            color={onPress ? colors.white.darker : colors.black.normal}
-            style={styles.valueText}
-          >
+          <Text variant="medium20" color={textColor} style={styles.valueText}>
             {value}
           </Text>
         )}
@@ -50,7 +50,7 @@ export function SettingRow({ label, value, onPress, children }: Props) {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${value}`}
+      accessibilityLabel={`${label}, ${value ?? ''}`}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {content}
