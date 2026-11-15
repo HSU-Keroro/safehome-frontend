@@ -8,8 +8,8 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
-import { useLargeText } from '@/stores/settings';
 import { useContrastStyles, useHighContrast } from '@/hooks/useContrast';
+import { useLargeText } from '@/stores/settings';
 
 /**
  * 밑줄만 있는 입력칸. 오른쪽에 단위(cm, kg, 만 n세)를 붙일 수 있다.

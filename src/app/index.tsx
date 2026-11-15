@@ -1,60 +1,24 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '@/components/ui/Text';
-import { colors } from '@/constants/Colors';
+import { Redirect } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { isSignedUp } from '@/stores/account';
 
+/**
+ * 앱 첫 진입 — 처음이면 회원가입, 가입했으면 메인으로
+ */
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text variant="black36" color={colors.splash.text}>
-        안녕하세요 👋
-      </Text>
-      <Text variant="regular16" color={colors.white.darkActive}>
-        폰트랑 컬러 세팅 테스트 화면이에요
-      </Text>
+  const [target, setTarget] = useState<'/main' | '/membership' | null>(null);
 
-      <View style={styles.box}>
-        <Text variant="semibold18" color={colors.box.text}>
-          Box 컬러
-        </Text>
-        <Text variant="regular15" color={colors.box.text}>
-          Pretendard Regular 15
-        </Text>
-      </View>
+  useEffect(() => {
+    let cancelled = false;
+    isSignedUp().then((signedUp) => {
+      if (!cancelled) setTarget(signedUp ? '/main' : '/membership');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-      <Pressable
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: pressed ? colors.blue.normalActive : colors.blue.normal },
-        ]}
-      >
-        <Text variant="bold16" color={colors.white.normal}>
-          눌러보세요
-        </Text>
-      </Pressable>
-    </View>
-  );
+  // 가입 여부를 읽는 동안은 스플래시 배경만 보인다
+  if (!target) return null;
+  return <Redirect href={target} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    padding: 24,
-    backgroundColor: colors.splash.background,
-  },
-  box: {
-    width: '100%',
-    padding: 20,
-    gap: 4,
-    borderRadius: 12,
-    backgroundColor: colors.box.background,
-  },
-  button: {
-    width: '100%',
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-});

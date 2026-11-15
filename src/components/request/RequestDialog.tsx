@@ -2,8 +2,8 @@ import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { RequestStatusCard } from '@/components/request/RequestStatusCard';
 import { Button } from '@/components/ui/Button';
 import { colors } from '@/constants/Colors';
-import type { TrackedRequest } from '@/stores/requests';
 import { useContrastStyles } from '@/hooks/useContrast';
+import type { TrackedRequest } from '@/stores/requests';
 
 /**
  * 요청 진행 · 확인 · 결과 창. 화면 위에 띄워서 기존 화면 디자인은 그대로 둔다
