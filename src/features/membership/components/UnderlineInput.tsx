@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useLargeText } from '@/stores/settings';
+import { useContrastStyles, useHighContrast } from '@/hooks/useContrast';
 
 /**
  * 밑줄만 있는 입력칸. 오른쪽에 단위(cm, kg, 만 n세)를 붙일 수 있다.
@@ -19,9 +21,18 @@ type Props = Omit<TextInputProps, 'style'> & {
 };
 
 export function UnderlineInput({ unit, style, ...rest }: Props) {
+  const styles = useContrastStyles(baseStyles);
+  const largeText = useLargeText();
+  const highContrast = useHighContrast();
+
   return (
     <View style={[styles.container, style]}>
-      <TextInput style={styles.input} placeholderTextColor={colors.white.darkActive} {...rest} />
+      <TextInput
+        style={[styles.input, largeText && styles.inputLarge]}
+        // 고대비에서도 입력한 글자(검정)와 구분되도록 진회색
+        placeholderTextColor={highContrast ? colors.white.darker : colors.white.darkActive}
+        {...rest}
+      />
       {unit ? (
         <Text variant="semibold16" color={colors.white.darkActive}>
           {unit}
@@ -31,7 +42,7 @@ export function UnderlineInput({ unit, style, ...rest }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -46,5 +57,9 @@ const styles = StyleSheet.create({
     fontFamily: 'Pretendard-Regular',
     fontSize: 16,
     color: colors.black.normal,
+  },
+  // 큰 글자 설정: regular16 → regular20 과 같은 규칙
+  inputLarge: {
+    fontSize: 20,
   },
 });

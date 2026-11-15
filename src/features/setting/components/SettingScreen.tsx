@@ -14,6 +14,7 @@ import type {
   UserProfile,
   VoiceSpeed,
 } from '@/features/setting/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const ACCESSIBILITY_ITEMS: { key: keyof AccessibilitySettings; label: string }[] = [
   { key: 'largeText', label: '큰 글자' },
@@ -48,6 +49,7 @@ export function SettingScreen({
   onChangeVoiceSpeed,
   onPressVoiceRecord,
 }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -116,7 +118,7 @@ export function SettingScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,

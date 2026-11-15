@@ -9,6 +9,7 @@ import { OUTING_DEVICES, toCheckItem, type CheckStatus } from '@/features/outing
 import { useOutingRedirect } from '@/features/outing/hooks/useOutingRedirect';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import type { DeviceId } from '@/types/api';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const STATUS: Record<CheckStatus, { icon: string; tone: CardTone }> = {
   ok: { icon: '✓', tone: 'success' },
@@ -20,6 +21,7 @@ const STATUS: Record<CheckStatus, { icon: string; tone: CardTone }> = {
 const DANGER_REDIRECT_MS = 3000;
 
 export default function OutingProgress() {
+  const styles = useContrastStyles(baseStyles);
   // devices: 기기 하나만 다시 시도할 때 그 기기만 보여준다
   const { id, devices } = useLocalSearchParams<{ id: string; devices?: string }>();
   const request = useTrackedRequest(id);
@@ -96,7 +98,7 @@ export default function OutingProgress() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
   },

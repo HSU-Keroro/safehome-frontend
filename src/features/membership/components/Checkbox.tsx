@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 체크박스 + 라벨
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export function Checkbox({ label, checked, onChange, emphasized }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <Pressable
       onPress={() => onChange(!checked)}
@@ -36,7 +38,7 @@ export function Checkbox({ label, checked, onChange, emphasized }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

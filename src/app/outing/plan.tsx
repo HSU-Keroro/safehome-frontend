@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { useStartOutingRequest } from '@/features/outing/hooks/useStartOutingRequest';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 // TODO: 음성 인식 결과 / AI가 만든 계획으로 교체
 const SPOKEN = '나갈게';
@@ -18,6 +19,7 @@ const STEPS = [
 ];
 
 export default function OutingPlan() {
+  const styles = useContrastStyles(baseStyles);
   const { start, starting, error, clearError } = useStartOutingRequest();
 
   return (
@@ -87,7 +89,7 @@ export default function OutingPlan() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
   },

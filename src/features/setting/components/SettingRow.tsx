@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrast } from '@/hooks/useContrast';
 
 /**
  * 설정 한 줄 (회색 라벨 + 값)
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function SettingRow({ label, value, valueColor, onPress, children }: Props) {
+  const contrast = useContrast();
   const textColor = valueColor ?? (onPress ? colors.white.darker : colors.black.normal);
 
   const content = (
@@ -37,7 +39,7 @@ export function SettingRow({ label, value, valueColor, onPress, children }: Prop
           <SymbolView
             name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
             size={18}
-            tintColor={colors.white.darker}
+            tintColor={contrast.color(colors.white.darker)}
           />
         )}
       </View>

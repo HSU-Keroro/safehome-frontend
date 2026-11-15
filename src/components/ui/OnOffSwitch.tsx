@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 켜짐(초록) / 꺼짐(빨강) 스위치. 색과 함께 글자를 넣어 색만으로 구분하지 않게 한다.
@@ -25,6 +26,7 @@ export function OnOffSwitch({
   offLabel = '꺼짐',
   disabled,
 }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <Pressable
       onPress={() => onChange(!value)}
@@ -48,7 +50,7 @@ export function OnOffSwitch({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   track: {
     width: 96,
     height: 36,

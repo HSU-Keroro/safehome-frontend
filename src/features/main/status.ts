@@ -2,7 +2,7 @@ import type { DeviceStatus, SafetyAlert, SafetyLevel } from '@/features/main/typ
 import type { Alert } from '@/stores/alerts';
 import type { ServerReach } from '@/stores/connection';
 import type { Device, ListedDeviceId } from '@/types/api';
-import { describeStateWithEvidence } from '@/utils/device';
+import { describeState, describeStateWithEvidence } from '@/utils/device';
 import { formatAgo } from '@/utils/time';
 
 // 기기 상태 카드의 짧은 이름 (라벨 칸 폭에 맞춤)
@@ -31,10 +31,16 @@ function levelOf({ device_id, online, freshness, state }: Device): SafetyLevel {
   return state.alarm === 'normal' ? 'safe' : 'warning';
 }
 
-/** 상태 글자. 연결이 끊기면 꺼짐 · 잠김으로 단정하지 않고 '연결 끊김' */
+/**
+ * 상태 글자. 연결이 끊기면 꺼짐 · 잠김으로 단정하지 않고 '연결 끊김'
+ * 메인은 '(모의값)' 표시를 빼고, 센서로 확인한 것과 구분해야 하는 '(장치 보고)'만 붙인다
+ */
 function valueOf(device: Device) {
   if (!device.online) return '연결 끊김';
-  let value = describeStateWithEvidence(device.state, device.evidence);
+  let value =
+    device.evidence === 'simulated'
+      ? describeState(device.state)
+      : describeStateWithEvidence(device.state, device.evidence);
   if (device.device_id === 'gas') value = `밸브 ${value}`;
   if (device.freshness !== 'fresh') value += ' · 오래된 정보';
   return value;

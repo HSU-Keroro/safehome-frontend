@@ -13,6 +13,7 @@ import { requestsStore } from '@/stores/requests';
 import type { DeviceId, DeviceResult } from '@/types/api';
 import { DEVICE_LABELS } from '@/utils/device';
 import { formatDateTime, formatTime } from '@/utils/time';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const isChanged = (r: DeviceResult) => r.status === 'applied';
 const isCheckedOnly = (r: DeviceResult) =>
@@ -31,6 +32,7 @@ function CheckList({ items }: { items: string[] }) {
 }
 
 export default function OutingDone() {
+  const styles = useContrastStyles(baseStyles);
   // manual: '직접 확인 후 완료 표시' 로 넘어온 기기
   const { manual } = useLocalSearchParams<{ manual?: DeviceId }>();
   const latest = useLatestOuting();
@@ -121,7 +123,7 @@ export default function OutingDone() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
   },

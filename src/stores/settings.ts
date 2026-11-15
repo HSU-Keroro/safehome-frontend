@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect } from 'react';
 import type { AccessibilitySettings, VoiceSpeed } from '@/features/setting/types';
 import { createStore } from '@/lib/createStore';
 
@@ -9,8 +10,9 @@ export type AppSettings = AccessibilitySettings & {
 
 const STORAGE_KEY = 'safehome:settings';
 
+// 큰 글자는 꺼진 상태가 기본 — 피그마 기본 크기로 보이게
 const DEFAULTS: AppSettings = {
-  largeText: true,
+  largeText: false,
   highContrast: false,
   voiceGuide: true,
   voiceSpeed: 'slow',
@@ -31,6 +33,17 @@ export function loadSettings() {
     })
     .catch((e) => console.warn('[settings] 불러오기 실패', e));
   return loading;
+}
+
+/**
+ * 큰 글자 설정. 저장된 설정을 아직 안 읽었으면 읽기 시작한다
+ * 사용: const largeText = useLargeText();
+ */
+export function useLargeText() {
+  useEffect(() => {
+    loadSettings();
+  }, []);
+  return settingsStore.useSelector((s) => s.largeText);
 }
 
 /** 설정 바꾸기 — 바로 반영하고 기기에도 저장 */

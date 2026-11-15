@@ -3,6 +3,7 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import type { VoiceSpeed } from '@/features/setting/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 음성 속도 3단계 슬라이더 (천천히 / 보통 / 빠르게)
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export function VoiceSpeedSlider({ value, onChange }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const [width, setWidth] = useState(0);
   const index = SPEEDS.indexOf(value);
   const ratio = index / (SPEEDS.length - 1);
@@ -80,7 +82,7 @@ export function VoiceSpeedSlider({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     gap: 8,
     marginTop: 8,

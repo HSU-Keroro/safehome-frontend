@@ -10,6 +10,7 @@ import { FormField } from '@/features/membership/components/FormField';
 import { UnderlineInput } from '@/features/membership/components/UnderlineInput';
 import { formatPhone, isValidPhone, nextPhoneDigits } from '@/features/membership/phone';
 import type { SignupForm } from '@/features/membership/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const INITIAL_FORM: SignupForm = {
   name: '',
@@ -32,6 +33,7 @@ type Props = {
 };
 
 export function MembershipScreen({ onSubmit }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const [form, setForm] = useState(INITIAL_FORM);
 
   const update = <K extends keyof SignupForm>(key: K, value: SignupForm[K]) =>
@@ -182,7 +184,7 @@ export function MembershipScreen({ onSubmit }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,

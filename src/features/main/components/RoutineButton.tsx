@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 안전 루틴 버튼 (크림 배경 + 갈색 테두리)
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function RoutineButton({ label, onPress }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -23,7 +25,7 @@ export function RoutineButton({ label, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   button: {
     height: 72,
     alignItems: 'center',

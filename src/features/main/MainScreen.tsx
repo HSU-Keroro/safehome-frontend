@@ -7,6 +7,7 @@ import { DeviceStatusCard } from '@/features/main/components/DeviceStatusCard';
 import { RoutineButton } from '@/features/main/components/RoutineButton';
 import { SafetyBanner } from '@/features/main/components/SafetyBanner';
 import type { DeviceStatus, HomeMode, SafetyAlert } from '@/features/main/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const MODES = {
   home: { label: '칩거 중', icon: { ios: 'house.fill', android: 'home', web: 'home' } },
@@ -37,6 +38,7 @@ export function MainScreen({
   onPressVoice,
   onPressDevices,
 }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const modeInfo = MODES[mode];
 
   return (
@@ -83,7 +85,7 @@ export function MainScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
