@@ -47,10 +47,12 @@ export default function OutingDanger() {
   const remaining = Number.isNaN(expiresAt) ? null : Math.max(0, Math.ceil((expiresAt - now) / 1000));
   const expired = remaining === 0;
 
-  // 만료되면 서버 상태를 다시 읽는다 (expired 로 바뀌면 화면 이동)
+  // 만료되면 서버 상태를 한 번 다시 읽는다 (expired 로 바뀌면 화면 이동)
+  // request 객체가 아니라 id 에 의존해야 조회 결과가 들어올 때마다 다시 조회하지 않는다
+  const requestId = request?.request_id;
   useEffect(() => {
-    if (expired && request) refreshRequest(request.request_id);
-  }, [expired, request]);
+    if (expired && requestId) refreshRequest(requestId);
+  }, [expired, requestId]);
 
   const decide = async (decision: ConfirmationDecision) => {
     if (!request) return;
