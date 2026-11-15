@@ -12,4 +12,6 @@ export type ControlDevice = {
   on: boolean;
   onLabel: string;
   offLabel: string;
+  /** 지금 누를 수 없음 — 허용되지 않은 방향, 연결 끊김, 요청 처리 중 */
+  disabled?: boolean;
 };

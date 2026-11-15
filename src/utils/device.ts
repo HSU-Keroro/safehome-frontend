@@ -1,0 +1,52 @@
+import type { DeviceResult, DeviceState, Evidence, ListedDeviceId } from '@/types/api';
+
+export const DEVICE_LABELS: Record<ListedDeviceId, string> = {
+  light: '조명',
+  gas: '가스 밸브',
+  heater: '전열기구',
+  door: '도어락',
+  gas_sensor: '가스 감지기',
+};
+
+/**
+ * 기기 상태 글자
+ * 가스는 밸브 위치(열림/잠김), 도어락은 잠금 상태로만 말한다 — '가스불', '문 열림' 이라고 하지 않는다
+ */
+export function describeState(state: DeviceState | null) {
+  if (!state) return '알 수 없음';
+  if ('position' in state) {
+    return { open: '열림', closed: '잠김', unknown: '알 수 없음' }[state.position];
+  }
+  if ('power' in state) return { on: '켜짐', off: '꺼짐', unknown: '알 수 없음' }[state.power];
+  if ('lock' in state) {
+    return { locked: '잠김', unlocked: '잠금 해제', unknown: '알 수 없음' }[state.lock];
+  }
+  return { normal: '감지 없음', detected: '가스 감지됨', unknown: '알 수 없음' }[state.alarm];
+}
+
+/** 근거를 붙인 상태. 제어 장치 보고는 센서로 확인한 것과 구분한다 */
+export function describeStateWithEvidence(state: DeviceState | null, evidence: Evidence) {
+  const text = describeState(state);
+  if (evidence === 'actuator_report') return `${text} (장치 보고)`;
+  if (evidence === 'simulated') return `${text} (모의값)`;
+  return text;
+}
+
+/** 기기별 결과. timeout 은 실패가 아니라 '실행 여부 확인 안 됨' */
+export function describeResult(result: DeviceResult) {
+  const state = result.state ? ` · ${describeStateWithEvidence(result.state, result.evidence)}` : '';
+  switch (result.status) {
+    case 'applied':
+      return `장치가 처리했다고 보고${state}`;
+    case 'observed':
+      return `상태 확인${state}`;
+    case 'already_satisfied':
+      return `이미 ${describeState(result.state)} 상태라 제어하지 않음`;
+    case 'failed':
+      return result.error?.message ?? '실패';
+    case 'timeout':
+      return '실행 여부 확인 안 됨';
+    case 'not_executed':
+      return '실행 안 됨';
+  }
+}
