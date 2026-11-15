@@ -1,13 +1,8 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { SettingScreen } from '@/features/setting/components/SettingScreen';
-import type {
-  AccessibilitySettings,
-  Guardian,
-  RoutineSummary,
-  UserProfile,
-  VoiceSpeed,
-} from '@/features/setting/types';
+import type { Guardian, RoutineSummary, UserProfile } from '@/features/setting/types';
 import { goBackOrMain } from '@/lib/navigation';
+import { loadSettings, settingsStore, updateSettings } from '@/stores/settings';
 
 // TODO: 사용자 정보 · 설정 API 로 교체
 const ROUTINES: RoutineSummary[] = [
@@ -29,12 +24,13 @@ const GUARDIAN: Guardian = {
 };
 
 export default function Setting() {
-  const [accessibility, setAccessibility] = useState<AccessibilitySettings>({
-    largeText: true,
-    highContrast: false,
-    voiceGuide: true,
-  });
-  const [voiceSpeed, setVoiceSpeed] = useState<VoiceSpeed>('slow');
+  // 접근성 · 음성 속도는 기기에 저장돼서 화면을 나갔다 오거나 앱을 다시 켜도 유지된다
+  const settings = settingsStore.useSelector((s) => s);
+  const { voiceSpeed, ...accessibility } = settings;
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
 
   return (
     <SettingScreen
@@ -48,8 +44,8 @@ export default function Setting() {
       onPressRoutine={() => {
         // TODO: 루틴 편집 화면 연결
       }}
-      onChangeAccessibility={(key, value) => setAccessibility((prev) => ({ ...prev, [key]: value }))}
-      onChangeVoiceSpeed={setVoiceSpeed}
+      onChangeAccessibility={(key, value) => updateSettings({ [key]: value })}
+      onChangeVoiceSpeed={(value) => updateSettings({ voiceSpeed: value })}
       onPressVoiceRecord={() => {
         // TODO: 음성 기록 보관 설정 화면 연결
       }}
