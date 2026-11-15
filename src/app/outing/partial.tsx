@@ -1,22 +1,57 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { RequestDialog } from '@/components/request/RequestDialog';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { describeDevice, retryInput, splitResults } from '@/features/outing/checks';
+import { useStartOutingRequest } from '@/features/outing/hooks/useStartOutingRequest';
+import { useTrackedRequest } from '@/hooks/useTrackedRequest';
+import type { DeviceResult, RequestStatus } from '@/types/api';
+import { DEVICE_LABELS } from '@/utils/device';
 
-// TODO: 실제 점검 결과로 교체
-const COMPLETED = ['가스 잠김 재확인', '조명 2개 꺼짐', '전열기구 꺼짐'];
+// 끝난 상태별 제목 (일부 성공은 원래 문구)
+const TITLES: Partial<Record<RequestStatus, string>> = {
+  partial_success: '점검을 거의 마쳤어요',
+  failed: '점검을 마치지 못했어요',
+  cancelled: '점검을 멈췄어요',
+  expired: '확인 시간이 지났어요',
+  rejected: '점검을 실행하지 않았어요',
+};
+
+/** 확인이 필요한 기기 설명. timeout 은 실행 여부를 추측하지 않는다 */
+function problemTitle(r: DeviceResult) {
+  const label = DEVICE_LABELS[r.device_id];
+  if (r.status === 'timeout') return `${label} 응답 없음`;
+  if (r.status === 'failed') return `${label} 제어 실패`;
+  if (r.status === 'not_executed') return `${label} 실행 안 됨`;
+  return describeDevice(r);
+}
+
+function problemDetail(r: DeviceResult) {
+  if (r.status === 'timeout') return '상태를 확인할 수 없습니다.\n처리됐다고 추측하지 않을게요.';
+  return r.error?.message ?? '아직 안전한 상태가 아니에요.';
+}
 
 export default function OutingPartial() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const request = useTrackedRequest(id);
+  const { start, starting, error, clearError } = useStartOutingRequest();
+
+  const { done, problems } = splitResults(request?.results ?? []);
+  const COMPLETED = done.map(describeDevice);
+  const problem = problems[0];
+  const problemLabel = problem ? DEVICE_LABELS[problem.device_id] : null;
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.header}>
-          <Text variant="bold28">점검을 거의 마쳤어요</Text>
+          <Text variant="bold28">{(request && TITLES[request.status]) ?? '점검을 거의 마쳤어요'}</Text>
           <Text variant="regular16" color={colors.white.darker}>
-            {COMPLETED.length}개 완료 | 1개 확인 필요
+            {COMPLETED.length}개 완료 | {problems.length}개 확인 필요
           </Text>
         </View>
 
@@ -30,24 +65,35 @@ export default function OutingPartial() {
         </Card>
 
         <Card tone="warning">
-          <Text variant="semibold18">현관 도어락 응답 없음</Text>
+          <Text variant="semibold18">
+            {problem ? problemTitle(problem) : (request?.message ?? '확인 중')}
+          </Text>
           <Text variant="regular16" color={colors.white.darker}>
-            {'문이 잠겼는지 확인할 수 없습니다.\n잠겼다고 추측하지 않을게요.'}
+            {problem ? problemDetail(problem) : (request?.error?.message ?? '')}
           </Text>
         </Card>
 
         <View style={styles.actions}>
           <Text variant="semibold22">어떻게 할까요?</Text>
           <Button
-            label="도어락만 다시 시도"
-            onPress={() => {
-              // TODO: 도어락 재요청
-            }}
+            label={problemLabel ? `${problemLabel}만 다시 시도` : '다시 점검하기'}
+            disabled={starting}
+            onPress={() =>
+              start(
+                problem ? retryInput(problem.device_id) : { type: 'routine', name: 'leave_home' },
+                'replace',
+              )
+            }
           />
           <Button
             label="직접 확인 후 완료 표시"
             variant="outline"
-            onPress={() => router.replace('/outing/done')}
+            onPress={() =>
+              router.replace({
+                pathname: '/outing/done',
+                params: { id, manual: problem?.device_id },
+              })
+            }
           />
           <Button
             label="미완료 상태로 종료"
@@ -58,10 +104,13 @@ export default function OutingPartial() {
 
         <Card tone="muted" style={styles.note}>
           <Text variant="semibold16" color={colors.white.darker}>
-            {'완료된 가스·조명 작업은 되돌리지 않고,\n확인되지 않은 도어락만 따로 처리합니다.'}
+            {problemLabel
+              ? `완료된 작업은 되돌리지 않고,\n확인되지 않은 ${problemLabel}만 따로 처리합니다.`
+              : '완료된 작업은 되돌리지 않습니다.'}
           </Text>
         </Card>
       </ScrollView>
+      <RequestDialog request={null} submitting={false} submitError={error} onClose={clearError} />
     </SafeAreaView>
   );
 }

@@ -2,10 +2,12 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { RequestDialog } from '@/components/request/RequestDialog';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useStartOutingRequest } from '@/features/outing/hooks/useStartOutingRequest';
 
 // TODO: 음성 인식 결과 / AI가 만든 계획으로 교체
 const SPOKEN = '나갈게';
@@ -16,6 +18,8 @@ const STEPS = [
 ];
 
 export default function OutingPlan() {
+  const { start, starting, error, clearError } = useStartOutingRequest();
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -63,7 +67,11 @@ export default function OutingPlan() {
         </Card>
 
         <View style={styles.buttons}>
-          <Button label="이 계획으로 점검 시작" onPress={() => router.replace('/outing/progress')} />
+          <Button
+            label="이 계획으로 점검 시작"
+            disabled={starting}
+            onPress={() => start({ type: 'routine', name: 'leave_home' }, 'replace')}
+          />
           <Button
             label="명령 다시 말하기"
             variant="secondary"
@@ -74,6 +82,7 @@ export default function OutingPlan() {
           />
         </View>
       </ScrollView>
+      <RequestDialog request={null} submitting={false} submitError={error} onClose={clearError} />
     </SafeAreaView>
   );
 }

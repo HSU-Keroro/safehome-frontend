@@ -1,21 +1,14 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card, type CardTone } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
-
-type CheckStatus = 'ok' | 'danger' | 'pending';
-
-type CheckResult = {
-  id: string;
-  title: string;
-  label: string;
-  source: string;
-  status: CheckStatus;
-};
+import { OUTING_DEVICES, toCheckItem, type CheckStatus } from '@/features/outing/checks';
+import { useOutingRedirect } from '@/features/outing/hooks/useOutingRedirect';
+import { useTrackedRequest } from '@/hooks/useTrackedRequest';
+import type { DeviceId } from '@/types/api';
 
 const STATUS: Record<CheckStatus, { icon: string; tone: CardTone }> = {
   ok: { icon: '✓', tone: 'success' },
@@ -23,27 +16,22 @@ const STATUS: Record<CheckStatus, { icon: string; tone: CardTone }> = {
   pending: { icon: '…', tone: 'muted' },
 };
 
-// TODO: 실제 센서 응답으로 교체
-const RESULTS: CheckResult[] = [
-  { id: 'light', title: '거실·주방 조명', label: '정상', source: '스마트 스위치 2개 · 모두 꺼짐 · 0.4초 전', status: 'ok' },
-  { id: 'gas', title: '주방 가스', label: '이상 발견', source: '가스 밸브 센서 · 열림 · 0.2초 전', status: 'danger' },
-  { id: 'heater', title: '전열기구', label: '정상', source: '스마트 플러그 · 전력 사용 없음 · 0.5초 전', status: 'ok' },
-  { id: 'door', title: '현관 도어락', label: '확인 중', source: '도어락 로컬 API 응답 대기 · 2.1초 경과', status: 'pending' },
-];
-
-// 위험 항목이 있으면 이 시간 뒤에 위험 근거 화면으로 자동 이동
+// 확인이 필요하면 이 시간 뒤에 위험 근거 화면으로 자동 이동
 const DANGER_REDIRECT_MS = 3000;
 
 export default function OutingProgress() {
-  const total = RESULTS.length;
-  const done = RESULTS.filter((r) => r.status !== 'pending').length;
-  const hasDanger = RESULTS.some((r) => r.status === 'danger');
+  // devices: 기기 하나만 다시 시도할 때 그 기기만 보여준다
+  const { id, devices } = useLocalSearchParams<{ id: string; devices?: string }>();
+  const request = useTrackedRequest(id);
+  useOutingRedirect(request, '/outing/progress', DANGER_REDIRECT_MS);
 
-  useEffect(() => {
-    if (!hasDanger) return;
-    const timer = setTimeout(() => router.push('/outing/danger'), DANGER_REDIRECT_MS);
-    return () => clearTimeout(timer);
-  }, [hasDanger]);
+  const targets = devices ? (devices.split(',') as DeviceId[]) : OUTING_DEVICES;
+  const results = targets.map((device) =>
+    toCheckItem(device, request?.results.find((r) => r.device_id === device)),
+  );
+  const total = results.length;
+  const done = results.filter((r) => r.status !== 'pending').length;
+  const awaiting = request?.status === 'awaiting_confirmation';
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -71,7 +59,7 @@ export default function OutingProgress() {
         <View style={styles.list}>
           <Text variant="semibold18">확인 결과와 데이터 출처</Text>
 
-          {RESULTS.map((r) => {
+          {results.map((r) => {
             const s = STATUS[r.status];
             const card = (
               <Card tone={s.tone}>
@@ -84,9 +72,12 @@ export default function OutingProgress() {
               </Card>
             );
 
-            // 위험 항목은 눌러서 근거 화면으로 이동
-            return r.status === 'danger' ? (
-              <Pressable key={r.id} onPress={() => router.push('/outing/danger')}>
+            // 위험 항목은 눌러서 근거 화면으로 이동 (승인을 기다릴 때)
+            return r.status === 'danger' && awaiting ? (
+              <Pressable
+                key={r.id}
+                onPress={() => router.replace({ pathname: '/outing/danger', params: { id } })}
+              >
                 {card}
               </Pressable>
             ) : (

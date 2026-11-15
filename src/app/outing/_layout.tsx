@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { useServerSync } from '@/hooks/useServerSync';
 
 /**
  * 외출 점검 흐름
@@ -9,5 +10,6 @@ import { Stack } from 'expo-router';
  *  /outing/done      점검 끝
  */
 export default function OutingLayout() {
+  useServerSync();
   return <Stack screenOptions={{ headerShown: false }} />;
 }

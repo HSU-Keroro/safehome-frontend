@@ -1,20 +1,22 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { describeDevice, isSafeState } from '@/features/outing/checks';
+import { useLatestOuting } from '@/features/outing/hooks/useLatestOuting';
+import { useNow } from '@/hooks/useNow';
+import { requestsStore } from '@/stores/requests';
+import type { DeviceId, DeviceResult } from '@/types/api';
+import { DEVICE_LABELS } from '@/utils/device';
+import { formatDateTime, formatTime } from '@/utils/time';
 
-// TODO: 실제 점검 결과로 교체
-const RESULT = {
-  finishedAt: '오늘 오전 9:42',
-  duration: '18.6초',
-  changed: ['가스 밸브 잠금', '거실·주방 조명 끄기'],
-  checkedOnly: ['전열기구 전력 사용 없음'],
-  manual: { item: '현관 도어락 잠김으로 표시', at: '오전 9:41' },
-  summary: { failed: 0, skipped: 0, manual: 1 },
-};
+const isChanged = (r: DeviceResult) => r.status === 'applied';
+const isCheckedOnly = (r: DeviceResult) =>
+  (r.status === 'observed' || r.status === 'already_satisfied') && isSafeState(r.device_id, r.state);
 
 function CheckList({ items }: { items: string[] }) {
   return (
@@ -29,6 +31,38 @@ function CheckList({ items }: { items: string[] }) {
 }
 
 export default function OutingDone() {
+  // manual: '직접 확인 후 완료 표시' 로 넘어온 기기
+  const { manual } = useLocalSearchParams<{ manual?: DeviceId }>();
+  const latest = useLatestOuting();
+  const now = useNow(30_000);
+  const [manualAt] = useState(() => formatTime(new Date().toISOString()));
+
+  // 결과는 GET /api/v1/routines/latest (가장 최근 외출 점검)
+  const result = latest.kind === 'loaded' ? latest.result : null;
+  const results = result?.results ?? [];
+  const startedAt = requestsStore.useSelector((all) =>
+    result ? (all[result.request_id]?.started_at ?? null) : null,
+  );
+  const duration =
+    result && startedAt
+      ? `${((Date.parse(result.finished_at) - startedAt) / 1000).toFixed(1)}초`
+      : null;
+
+  const RESULT = {
+    finishedAt: result
+      ? formatDateTime(result.finished_at, now)
+      : latest.kind === 'empty'
+        ? '점검 기록 없음'
+        : '불러오는 중',
+    changed: results.filter(isChanged).map(describeDevice),
+    checkedOnly: results.filter(isCheckedOnly).map(describeDevice),
+    manual: manual ? { item: `${DEVICE_LABELS[manual]} 완료로 표시`, at: manualAt } : null,
+    summary: {
+      failed: results.filter((r) => r.status === 'failed' || r.status === 'timeout').length,
+      skipped: results.filter((r) => r.status === 'not_executed').length,
+      manual: manual ? 1 : 0,
+    },
+  };
   const { summary } = RESULT;
 
   return (
@@ -40,7 +74,8 @@ export default function OutingDone() {
           <Card tone="success">
             <Text variant="semibold18">결과 전체 확인 완료</Text>
             <Text variant="regular16" color={colors.white.darker}>
-              {RESULT.finishedAt} · 총 {RESULT.duration}
+              {RESULT.finishedAt}
+              {duration ? ` · 총 ${duration}` : ''}
             </Text>
             <Text variant="regular16">Orange Pi 로컬 처리 · 외부 전송 없음</Text>
           </Card>
@@ -55,12 +90,14 @@ export default function OutingDone() {
             <CheckList items={RESULT.checkedOnly} />
           </Card>
 
-          <Card tone="info">
-            <Text variant="semibold18">사용자가 직접 확인</Text>
-            <Text variant="regular16" color={colors.white.darker}>
-              {`✓ ${RESULT.manual.item}\n   ${RESULT.manual.at} 사용자 확인`}
-            </Text>
-          </Card>
+          {RESULT.manual && (
+            <Card tone="info">
+              <Text variant="semibold18">사용자가 직접 확인</Text>
+              <Text variant="regular16" color={colors.white.darker}>
+                {`✓ ${RESULT.manual.item}\n   ${RESULT.manual.at} 사용자 확인`}
+              </Text>
+            </Card>
+          )}
 
           <Card tone="muted" style={styles.summary}>
             <Text variant="semibold16" color={colors.white.darker}>

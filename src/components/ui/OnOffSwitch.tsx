@@ -13,17 +13,32 @@ type Props = {
   onChange: (value: boolean) => void;
   onLabel?: string;
   offLabel?: string;
+  /** 누를 수 없음 (예: 가스 밸브는 잠그기만 가능) */
+  disabled?: boolean;
 };
 
-export function OnOffSwitch({ label, value, onChange, onLabel = '켜짐', offLabel = '꺼짐' }: Props) {
+export function OnOffSwitch({
+  label,
+  value,
+  onChange,
+  onLabel = '켜짐',
+  offLabel = '꺼짐',
+  disabled,
+}: Props) {
   return (
     <Pressable
       onPress={() => onChange(!value)}
+      disabled={disabled}
       hitSlop={8}
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: value }}
-      style={({ pressed }) => [styles.track, value ? styles.on : styles.off, pressed && styles.pressed]}
+      accessibilityState={{ checked: value, disabled }}
+      style={({ pressed }) => [
+        styles.track,
+        value ? styles.on : styles.off,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
     >
       <Text variant="bold20" color={colors.white.normal} style={styles.label}>
         {value ? onLabel : offLabel}
@@ -61,5 +76,8 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.8,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 });

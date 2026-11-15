@@ -24,6 +24,7 @@ export function DeviceRow({ device, onChange }: Props) {
         onChange={onChange}
         onLabel={device.onLabel}
         offLabel={device.offLabel}
+        disabled={device.disabled}
       />
     </View>
   );

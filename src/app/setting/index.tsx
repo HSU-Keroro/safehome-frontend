@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { SettingScreen } from '@/features/setting/components/SettingScreen';
 import type {
@@ -8,6 +7,7 @@ import type {
   UserProfile,
   VoiceSpeed,
 } from '@/features/setting/types';
+import { goBackOrMain } from '@/lib/navigation';
 
 // TODO: 사용자 정보 · 설정 API 로 교체
 const ROUTINES: RoutineSummary[] = [
@@ -44,7 +44,7 @@ export default function Setting() {
       voiceRecordLabel="저장 안 함"
       profile={PROFILE}
       guardian={GUARDIAN}
-      onPressBack={() => router.back()}
+      onPressBack={goBackOrMain}
       onPressRoutine={() => {
         // TODO: 루틴 편집 화면 연결
       }}

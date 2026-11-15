@@ -1,34 +1,85 @@
-import { router } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { describeDevice, isSafeState } from '@/features/outing/checks';
+import { useOutingRedirect } from '@/features/outing/hooks/useOutingRedirect';
+import { useDevices } from '@/hooks/useDevices';
+import { useNow } from '@/hooks/useNow';
+import { useTrackedRequest } from '@/hooks/useTrackedRequest';
+import { errorMessage } from '@/lib/http';
+import { decideRequest, refreshRequest } from '@/stores/requests';
+import type { ConfirmationDecision, DeviceId } from '@/types/api';
+import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils/device';
+import { formatAgo } from '@/utils/time';
 
-// TODO: 실제 판단 근거로 교체
-const REASONS = [
-  '센서가 밸브 열림 상태를 보고함',
-  '사용자가 외출 의도를 표현함',
-  "'외출 중 가스 열림 금지' 규칙과 일치",
-];
+// 승인 버튼 문구 (위험 항목이 하나일 때)
+const APPROVE_LABELS: Record<DeviceId, string> = {
+  gas: '가스 잠그고 계속',
+  heater: '전열기구 끄고 계속',
+  light: '조명 끄고 계속',
+  door: '도어락 잠그고 계속',
+};
 
 export default function OutingDanger() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const request = useTrackedRequest(id);
+  const { devices } = useDevices();
+  const now = useNow(1000);
+  const [deciding, setDeciding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // 승인하면 점검 중, 취소 · 만료되면 부분 실패 화면으로 자동 이동
+  useOutingRedirect(request, '/outing/danger');
+
+  const risky = request?.results.filter((r) => !isSafeState(r.device_id, r.state)) ?? [];
+  const first = risky[0];
+  const firstDevice = devices?.find((d) => d.device_id === first?.device_id);
+
+  const expiresAt = request?.confirmation_expires_at
+    ? Date.parse(request.confirmation_expires_at)
+    : NaN;
+  const remaining = Number.isNaN(expiresAt) ? null : Math.max(0, Math.ceil((expiresAt - now) / 1000));
+  const expired = remaining === 0;
+
+  // 만료되면 서버 상태를 다시 읽는다 (expired 로 바뀌면 화면 이동)
+  useEffect(() => {
+    if (expired && request) refreshRequest(request.request_id);
+  }, [expired, request]);
+
+  const decide = async (decision: ConfirmationDecision) => {
+    if (!request) return;
+    setDeciding(true);
+    setError(null);
+    try {
+      await decideRequest(request.request_id, decision);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setDeciding(false);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.header}>
           <Text variant="bold16" color={colors.red.normal}>
-            위험 항목 1개
+            위험 항목 {risky.length}개
           </Text>
-          <Text variant="bold26">주방 가스가 열려있어요</Text>
+          <Text variant="bold26">{first ? describeDevice(first) : '확인이 필요해요'}</Text>
         </View>
 
         <Card tone="danger" style={styles.dangerCard}>
-          <Text variant="semibold18">주방 가스 벨브</Text>
-          <Text variant="bold32">현재 상태 열림</Text>
+          <Text variant="semibold18">{first ? DEVICE_LABELS[first.device_id] : '-'}</Text>
+          <Text variant="bold32">현재 상태 {first ? describeState(first.state) : '-'}</Text>
           <Text variant="regular15" color={colors.white.darkActive}>
-            마지막 변경 5분 전
+            {firstDevice?.reported_at
+              ? `마지막 보고 ${formatAgo(firstDevice.reported_at, now)}`
+              : '마지막 보고 없음'}
           </Text>
         </Card>
 
@@ -37,9 +88,10 @@ export default function OutingDanger() {
             왜 위험으로 판단했나요?
           </Text>
           <Card>
-            {REASONS.map((reason, i) => (
-              <Text key={reason} variant="regular16">
-                {i + 1}  {reason}
+            {risky.map((r, i) => (
+              <Text key={r.device_id} variant="regular16">
+                {i + 1}  {DEVICE_LABELS[r.device_id]}{' '}
+                {describeStateWithEvidence(r.state, r.evidence)}
               </Text>
             ))}
           </Card>
@@ -48,23 +100,29 @@ export default function OutingDanger() {
         <Card tone="muted">
           <Text variant="semibold18">승인하면 실행할 작업</Text>
           <Text variant="regular16" color={colors.white.darker}>
-            가스 잠그기 → 상태 재확인 → 점검 계속
+            {request?.message ?? ''}
           </Text>
         </Card>
 
         <View style={styles.buttons}>
           <Button
-            label="가스 잠그고 계속"
-            onPress={() => {
-              // TODO: 가스 잠금 요청 후 결과에 따라 이동
-              router.replace('/outing/partial');
-            }}
+            label={risky.length === 1 ? APPROVE_LABELS[first.device_id] : '모두 처리하고 계속'}
+            disabled={deciding || expired || !request}
+            onPress={() => decide('approve')}
           />
-          <Button label="직접 확인할게요" variant="secondary" onPress={() => router.back()} />
+          <Button
+            label="직접 확인할게요"
+            variant="secondary"
+            disabled={deciding || expired || !request}
+            onPress={() => decide('cancel')}
+          />
         </View>
 
-        <Text variant="regular15" color={colors.white.darker}>
-          사용자 확인 전에는 가스가 제어되지 않습니다.
+        <Text variant="regular15" color={error ? colors.red.normal : colors.white.darker}>
+          {error ??
+            `사용자 확인 전에는 기기가 제어되지 않습니다.${
+              remaining !== null ? ` (남은 시간 ${remaining}초)` : ''
+            }`}
         </Text>
       </ScrollView>
     </SafeAreaView>

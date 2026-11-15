@@ -1,28 +1,28 @@
 import { router } from 'expo-router';
 import { MainScreen } from '@/features/main/MainScreen';
-import type { DeviceStatus, SafetyAlert } from '@/features/main/types';
+import { toDeviceStatus, toSafetyAlert } from '@/features/main/status';
+import { useDevices } from '@/hooks/useDevices';
+import { useNow } from '@/hooks/useNow';
+import { alertsStore } from '@/stores/alerts';
+import { connectionStore } from '@/stores/connection';
 
-// TODO: 사용자 정보 · 기기 상태 API 로 교체
+// TODO: 사용자 정보 API 가 생기면 교체
 const USER_NAME = '정순옥';
-const ALERT: SafetyAlert = {
-  level: 'danger',
-  title: '가스불 확인 필요',
-  description: '가스불이 켜져있어요',
-};
-const DEVICES: DeviceStatus[] = [
-  { id: 'gas', label: '가스', value: '켜져 있음', level: 'danger' },
-  { id: 'doorlock', label: '도어락', value: '잠겨 있음', level: 'safe' },
-  { id: 'heater', label: '전열', value: '안방 켜짐', level: 'warning' },
-  { id: 'light', label: '조명', value: '안방 켜짐', level: 'warning' },
-];
 
 export default function Main() {
+  const { devices } = useDevices();
+  const alert = alertsStore.useSelector((alerts) => alerts[0] ?? null);
+  const server = connectionStore.useSelector((s) => s.server);
+  const now = useNow(30_000);
+
+  const statuses = devices?.map(toDeviceStatus) ?? null;
+
   return (
     <MainScreen
       userName={USER_NAME}
       mode="home"
-      alert={ALERT}
-      devices={DEVICES}
+      alert={toSafetyAlert(server, alert, statuses, now)}
+      devices={statuses ?? []}
       onPressSettings={() => router.push('/setting')}
       onPressOuting={() => router.push('/outing')}
       onPressVoice={() => router.push('/speaking')}

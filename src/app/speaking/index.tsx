@@ -1,6 +1,8 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
+import { RequestDialog } from '@/components/request/RequestDialog';
 import { SpeakingScreen } from '@/features/speaking/SpeakingScreen';
+import { useSubmitRequest } from '@/hooks/useSubmitRequest';
+import { goBackOrMain } from '@/lib/navigation';
 
 // TODO: 온디바이스 음성 인식으로 교체
 const MOCK_TRANSCRIPT = '외출할게';
@@ -8,6 +10,7 @@ const MOCK_TRANSCRIPT = '외출할게';
 export default function Speaking() {
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState<string | null>(null);
+  const { submit, submitting, submitError, request, dismiss } = useSubmitRequest();
 
   const startListening = () => {
     setTranscript(null);
@@ -20,16 +23,26 @@ export default function Speaking() {
   };
 
   return (
-    <SpeakingScreen
-      listening={listening}
-      transcript={transcript}
-      onPressBack={() => router.back()}
-      onPressMic={listening ? stopListening : startListening}
-      onPressExecute={() => {
-        // TODO: 인식한 말로 명령 실행 (예: "외출할게" → 외출 루틴)
-      }}
-      onPressRetry={startListening}
-      onPressCancel={() => router.back()}
-    />
+    <>
+      <SpeakingScreen
+        listening={listening}
+        transcript={transcript}
+        onPressBack={goBackOrMain}
+        onPressMic={listening ? stopListening : startListening}
+        onPressExecute={() => {
+          // 공백만 있는 말은 보내지 않는다
+          const text = transcript?.trim();
+          if (text) submit({ type: 'text', text });
+        }}
+        onPressRetry={startListening}
+        onPressCancel={goBackOrMain}
+      />
+      <RequestDialog
+        request={request}
+        submitting={submitting}
+        submitError={submitError}
+        onClose={dismiss}
+      />
+    </>
   );
 }
