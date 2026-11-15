@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 인식한 말 박스
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function TranscriptBox({ transcript, listening }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const placeholder = listening ? '듣고 있어요…' : '마이크를 눌러 말씀해 주세요';
 
   return (
@@ -30,7 +32,7 @@ export function TranscriptBox({ transcript, listening }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   box: {
     paddingHorizontal: 18,
     paddingVertical: 16,

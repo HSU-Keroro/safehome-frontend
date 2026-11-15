@@ -11,6 +11,7 @@ import { useStartOutingRequest } from '@/features/outing/hooks/useStartOutingReq
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import type { DeviceResult, RequestStatus } from '@/types/api';
 import { DEVICE_LABELS } from '@/utils/device';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 // 끝난 상태별 제목 (일부 성공은 원래 문구)
 const TITLES: Partial<Record<RequestStatus, string>> = {
@@ -36,6 +37,7 @@ function problemDetail(r: DeviceResult) {
 }
 
 export default function OutingPartial() {
+  const styles = useContrastStyles(baseStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const request = useTrackedRequest(id);
   const { start, starting, error, clearError } = useStartOutingRequest();
@@ -115,7 +117,7 @@ export default function OutingPartial() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
   },

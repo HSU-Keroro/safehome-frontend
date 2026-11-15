@@ -1,5 +1,7 @@
 import { Text as RNText, type TextProps } from 'react-native';
 import { colors } from '@/constants/Colors';
+import { useContrast } from '@/hooks/useContrast';
+import { useLargeText } from '@/stores/settings';
 
 /**
  * 폰트 파일 등록용 맵 — app/_layout.tsx 의 useFonts 에 그대로 넣어서 사용
@@ -87,11 +89,36 @@ export const FONTS = {
 
 export type TextVariant = keyof typeof variants;
 
+/**
+ * 큰 글자 설정일 때 크기 (피그마 타이포 단계 중 약 1.25배, 최대 36px)
+ * 굵기는 그대로 두고 같은 굵기의 다음 크기로 바꾼다. 예: regular15 → regular20, bold28 → bold32
+ */
+const LARGE_SIZES: Record<number, number> = {
+    15: 20,
+    16: 20,
+    18: 22,
+    20: 26,
+    22: 28,
+    24: 28,
+    26: 32,
+    28: 32,
+    32: 36,
+};
+
+export function toLargeVariant(variant: TextVariant): TextVariant {
+    const [, weight, size] = variant.match(/^([a-z]+)(\d+)$/) ?? [];
+    const next = `${weight}${LARGE_SIZES[Number(size)] ?? size}`;
+    return next in variants ? (next as TextVariant) : variant;
+}
+
 type Props = TextProps & {
     variant?: TextVariant;
     color?: string;
 };
 
 export function Text({ variant = 'regular16', color = colors.black.normal, style, ...rest }: Props) {
-    return <RNText style={[variants[variant], { color }, style]} {...rest} />;
+    const largeText = useLargeText();
+    const contrast = useContrast();
+    const size = largeText ? toLargeVariant(variant) : variant;
+    return <RNText style={[variants[size], { color: contrast.color(color) }, style]} {...rest} />;
 }

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import type { DeviceStatus, SafetyLevel } from '@/features/main/types';
+import { useContrast, useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 기기 상태 목록. 상태마다 아이콘(✕ / ✓ / ⚠)을 붙여 색만으로 구분하지 않게 한다.
@@ -22,6 +23,8 @@ type Props = {
 };
 
 export function DeviceStatusCard({ devices }: Props) {
+  const styles = useContrastStyles(baseStyles);
+  const contrast = useContrast();
   return (
     <View style={styles.card}>
       <Text variant="medium22">기기 상태</Text>
@@ -34,7 +37,7 @@ export function DeviceStatusCard({ devices }: Props) {
                 {device.label}
               </Text>
               <Text variant="medium18">{device.value}</Text>
-              <SymbolView name={icon.name} size={20} tintColor={icon.color} />
+              <SymbolView name={icon.name} size={20} tintColor={contrast.color(icon.color)} />
             </View>
           );
         })}
@@ -43,7 +46,7 @@ export function DeviceStatusCard({ devices }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: {
     gap: 16,
     padding: 20,

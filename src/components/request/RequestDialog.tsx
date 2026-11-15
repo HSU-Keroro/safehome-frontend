@@ -3,6 +3,7 @@ import { RequestStatusCard } from '@/components/request/RequestStatusCard';
 import { Button } from '@/components/ui/Button';
 import { colors } from '@/constants/Colors';
 import type { TrackedRequest } from '@/stores/requests';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 요청 진행 · 확인 · 결과 창. 화면 위에 띄워서 기존 화면 디자인은 그대로 둔다
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function RequestDialog({ request, submitting, submitError, onClose }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const visible = submitting || !!submitError || !!request;
 
   return (
@@ -36,7 +38,7 @@ export function RequestDialog({ request, submitting, submitError, onClose }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   backdrop: {
     flex: 1,
     justifyContent: 'center',

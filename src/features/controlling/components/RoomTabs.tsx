@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import type { RoomFilter } from '@/features/controlling/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 const TABS: { key: RoomFilter; label: string }[] = [
   { key: 'all', label: '전체' },
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function RoomTabs({ value, onChange }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <View style={styles.tabs} accessibilityRole="tablist">
       {TABS.map(({ key, label }) => {
@@ -40,7 +42,7 @@ export function RoomTabs({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
     borderRadius: 6,

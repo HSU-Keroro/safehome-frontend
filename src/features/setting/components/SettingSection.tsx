@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 설정 카드 (제목 + 항목 목록)
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function SettingSection({ title, children }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <View style={styles.card}>
       <Text variant="bold24">{title}</Text>
@@ -21,7 +23,7 @@ export function SettingSection({ title, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   card: {
     gap: 16,
     padding: 20,

@@ -16,6 +16,7 @@ import { decideRequest, refreshRequest } from '@/stores/requests';
 import type { ConfirmationDecision, DeviceId } from '@/types/api';
 import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils/device';
 import { formatAgo } from '@/utils/time';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 // 승인 버튼 문구 (위험 항목이 하나일 때)
 const APPROVE_LABELS: Record<DeviceId, string> = {
@@ -26,6 +27,7 @@ const APPROVE_LABELS: Record<DeviceId, string> = {
 };
 
 export default function OutingDanger() {
+  const styles = useContrastStyles(baseStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const request = useTrackedRequest(id);
   const { devices } = useDevices();
@@ -129,7 +131,7 @@ export default function OutingDanger() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safe: {
     flex: 1,
   },

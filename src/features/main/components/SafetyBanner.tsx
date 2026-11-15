@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrast } from '@/hooks/useContrast';
 import type { SafetyAlert, SafetyLevel } from '@/features/main/types';
 
 /**
@@ -31,7 +32,8 @@ type Props = {
 };
 
 export function SafetyBanner({ alert }: Props) {
-  const { icon, ...tone } = TONES[alert.level];
+  const { icon, ...colorTone } = TONES[alert.level];
+  const tone = useContrast().style(colorTone);
 
   return (
     <View style={[styles.banner, tone]} accessibilityRole="alert">

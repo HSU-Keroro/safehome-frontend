@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
+import { useContrast } from '@/hooks/useContrast';
 
 /**
  * 큰 버튼
@@ -53,6 +54,7 @@ type Props = {
 
 export function Button({ label, onPress, variant = 'primary', disabled, style }: Props) {
   const v = VARIANTS[variant];
+  const contrast = useContrast();
 
   return (
     <Pressable
@@ -60,8 +62,8 @@ export function Button({ label, onPress, variant = 'primary', disabled, style }:
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        v.container,
-        pressed && (v.pressed ?? styles.pressed),
+        contrast.style(v.container),
+        pressed && (contrast.style(v.pressed) ?? styles.pressed),
         disabled && styles.disabled,
         style,
       ]}

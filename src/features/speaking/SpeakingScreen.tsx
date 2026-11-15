@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { MicButton } from '@/features/speaking/components/MicButton';
 import { TranscriptBox } from '@/features/speaking/components/TranscriptBox';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 type Props = {
   listening: boolean;
@@ -26,6 +27,7 @@ export function SpeakingScreen({
   onPressRetry,
   onPressCancel,
 }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
@@ -68,7 +70,7 @@ export function SpeakingScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,

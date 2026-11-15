@@ -7,6 +7,7 @@ import { colors } from '@/constants/Colors';
 import { DeviceRow } from '@/features/controlling/components/DeviceRow';
 import { RoomTabs } from '@/features/controlling/components/RoomTabs';
 import type { ControlDevice, RoomFilter } from '@/features/controlling/types';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 type Props = {
   hubLabel: string;
@@ -25,6 +26,7 @@ export function ControllingScreen({
   onChangeRoom,
   onChangeDevice,
 }: Props) {
+  const styles = useContrastStyles(baseStyles);
   const visibleDevices = room === 'all' ? devices : devices.filter((device) => device.room === room);
 
   return (
@@ -66,7 +68,7 @@ export function ControllingScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,

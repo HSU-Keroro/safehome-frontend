@@ -1,6 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet } from 'react-native';
 import { colors } from '@/constants/Colors';
+import { useContrastStyles } from '@/hooks/useContrast';
 
 /**
  * 원형 마이크 버튼 — 듣는 중이면 파란색으로 표시
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function MicButton({ listening, onPress }: Props) {
+  const styles = useContrastStyles(baseStyles);
   return (
     <Pressable
       onPress={onPress}
@@ -33,7 +35,7 @@ export function MicButton({ listening, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   button: {
     width: 160,
     height: 160,

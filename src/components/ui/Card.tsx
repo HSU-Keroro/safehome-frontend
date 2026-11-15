@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors } from '@/constants/Colors';
+import { useContrast } from '@/hooks/useContrast';
 
 /**
  * 테두리 있는 박스
@@ -24,7 +25,8 @@ type Props = {
 };
 
 export function Card({ tone = 'default', children, style }: Props) {
-  return <View style={[styles.card, TONES[tone], style]}>{children}</View>;
+  const contrast = useContrast();
+  return <View style={[styles.card, contrast.style(TONES[tone]), style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
