@@ -24,6 +24,8 @@ type Props = {
   devices: DeviceStatus[];
   onPressSettings: () => void;
   onPressOuting: () => void;
+  onPressSleep: () => void;
+  onPressStatus: () => void;
   onPressVoice: () => void;
   onPressDevices: () => void;
 };
@@ -35,6 +37,8 @@ export function MainScreen({
   devices,
   onPressSettings,
   onPressOuting,
+  onPressSleep,
+  onPressStatus,
   onPressVoice,
   onPressDevices,
 }: Props) {
@@ -75,6 +79,8 @@ export function MainScreen({
         <View style={styles.section}>
           <Text variant="bold24">안전 루틴</Text>
           <RoutineButton label="외출 준비하기" onPress={onPressOuting} />
+          <RoutineButton label="취침 준비하기" onPress={onPressSleep} />
+          <RoutineButton label="전체 상태 확인" onPress={onPressStatus} />
           <RoutineButton label="말로 명령하기" onPress={onPressVoice} />
           <RoutineButton label="기기 제어하기" onPress={onPressDevices} />
         </View>

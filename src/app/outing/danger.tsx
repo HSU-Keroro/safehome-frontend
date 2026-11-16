@@ -19,11 +19,12 @@ import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils
 import { formatAgo } from '@/utils/time';
 
 // 승인 버튼 문구 (위험 항목이 하나일 때)
-const APPROVE_LABELS: Record<DeviceId, string> = {
+const APPROVE_LABELS: Partial<Record<DeviceId, string>> = {
   gas: '가스 잠그고 계속',
   heater: '전열기구 끄고 계속',
   light: '조명 끄고 계속',
   door: '도어락 잠그고 계속',
+  tv: 'TV 끄고 계속', air_conditioner: '에어컨 끄고 계속', air_purifier: '공기청정기 끄고 계속', robot_vacuum: '청소기 끄고 계속',
 };
 
 export default function OutingDanger() {
@@ -110,7 +111,7 @@ export default function OutingDanger() {
 
         <View style={styles.buttons}>
           <Button
-            label={risky.length === 1 ? APPROVE_LABELS[first.device_id] : '모두 처리하고 계속'}
+            label={risky.length === 1 ? (APPROVE_LABELS[first.device_id] ?? '승인하고 계속') : '모두 처리하고 계속'}
             disabled={deciding || expired || !request}
             onPress={() => decide('approve')}
           />

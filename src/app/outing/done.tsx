@@ -79,7 +79,7 @@ export default function OutingDone() {
               {RESULT.finishedAt}
               {duration ? ` · 총 ${duration}` : ''}
             </Text>
-            <Text variant="regular16">Orange Pi 로컬 처리 · 외부 전송 없음</Text>
+            <Text variant="regular16">기기별 응답을 바탕으로 처리 결과를 표시합니다.</Text>
           </Card>
 
           <Card>

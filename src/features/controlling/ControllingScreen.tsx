@@ -1,3 +1,4 @@
+import type { DeviceInput } from '@/types/api';
 import { SymbolView } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ type Props = {
   onPressBack: () => void;
   onChangeRoom: (room: RoomFilter) => void;
   onChangeDevice: (id: string, on: boolean) => void;
+  onAction: (input: DeviceInput) => void;
 };
 
 export function ControllingScreen({
@@ -25,6 +27,7 @@ export function ControllingScreen({
   onPressBack,
   onChangeRoom,
   onChangeDevice,
+  onAction,
 }: Props) {
   const styles = useContrastStyles(baseStyles);
   const visibleDevices = room === 'all' ? devices : devices.filter((device) => device.room === room);
@@ -60,7 +63,7 @@ export function ControllingScreen({
 
         <Card style={styles.list}>
           {visibleDevices.map((device) => (
-            <DeviceRow key={device.id} device={device} onChange={(on) => onChangeDevice(device.id, on)} />
+            <DeviceRow key={device.id} device={device} onAction={onAction} onChange={(on) => onChangeDevice(device.id, on)} />
           ))}
         </Card>
       </ScrollView>

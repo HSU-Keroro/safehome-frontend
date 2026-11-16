@@ -6,6 +6,8 @@ export const DEVICE_LABELS: Record<ListedDeviceId, string> = {
   heater: '전열기구',
   door: '도어락',
   gas_sensor: '가스 감지기',
+  air_conditioner: '에어컨', tv: 'TV', air_purifier: '공기청정기',
+  curtain: '커튼', robot_vacuum: '로봇청소기',
 };
 
 /**
@@ -15,12 +17,15 @@ export const DEVICE_LABELS: Record<ListedDeviceId, string> = {
 export function describeState(state: DeviceState | null) {
   if (!state) return '알 수 없음';
   if ('position' in state) {
-    return { open: '열림', closed: '잠김', unknown: '알 수 없음' }[state.position];
+    const position = { open: '열림', closed: '닫힘', unknown: '알 수 없음' }[state.position];
+    return state.flame === 'on' ? `${position} · 가스불 켜짐` : position;
   }
   if ('power' in state) return { on: '켜짐', off: '꺼짐', unknown: '알 수 없음' }[state.power];
   if ('lock' in state) {
-    return { locked: '잠김', unlocked: '잠금 해제', unknown: '알 수 없음' }[state.lock];
+    const lock = { locked: '잠김', unlocked: '잠금 해제', unknown: '알 수 없음' }[state.lock];
+    return state.door_open === 'open' ? `${lock} · 문 열림` : lock;
   }
+  if ('mode' in state) return { cleaning: '청소 중', paused: '일시정지', stopped: '정지', off: '꺼짐', returning: '충전대 복귀 중', docked: '충전대 대기', unknown: '알 수 없음' }[state.mode];
   return { normal: '감지 없음', detected: '가스 감지됨', unknown: '알 수 없음' }[state.alarm];
 }
 

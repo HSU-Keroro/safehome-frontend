@@ -35,6 +35,7 @@ export default function Controlling() {
         devices={controlDevices}
         onPressBack={goBackOrMain}
         onChangeRoom={setRoom}
+        onAction={submit}
         onChangeDevice={(id, on) => submit(toggleInput(id as DeviceId, on))}
       />
       <RequestDialog

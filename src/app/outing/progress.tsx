@@ -90,7 +90,7 @@ export default function OutingProgress() {
 
         <Card>
           <Text variant="regular15" color={colors.white.darker}>
-            값을 추측하지 않고 센서 응답을 직접 확인합니다.
+            기기 응답과 데이터 출처를 확인합니다.
           </Text>
         </Card>
       </ScrollView>
