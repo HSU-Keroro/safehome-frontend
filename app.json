@@ -15,14 +15,14 @@
     "plugins": [
       "expo-router",
       [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/icon.png",
-          "imageWidth": 220,
-          "resizeMode": "contain",
-          "backgroundColor": "#FEDEB2"
-        }
-      ],
+      "expo-splash-screen",
+      {
+        "image": "./assets/images/icon.png",
+        "imageWidth": 220,
+        "resizeMode": "contain",
+        "backgroundColor": "#FEDEB2"
+      }
+    ],
       "expo-secure-store"
     ],
     "experiments": {
