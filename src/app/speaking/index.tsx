@@ -5,7 +5,7 @@ import { useSubmitRequest } from '@/hooks/useSubmitRequest';
 import { goBackOrMain } from '@/lib/navigation';
 
 // TODO: 온디바이스 음성 인식으로 교체
-const MOCK_TRANSCRIPT = '외출할게';
+const MOCK_TRANSCRIPT = '나 외출할게';
 
 export default function Speaking() {
   const [listening, setListening] = useState(false);
