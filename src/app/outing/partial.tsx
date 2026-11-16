@@ -8,10 +8,10 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { describeDevice, retryInput, splitResults } from '@/features/outing/checks';
 import { useStartOutingRequest } from '@/features/outing/hooks/useStartOutingRequest';
+import { useContrastStyles } from '@/hooks/useContrast';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import type { DeviceResult, RequestStatus } from '@/types/api';
 import { DEVICE_LABELS } from '@/utils/device';
-import { useContrastStyles } from '@/hooks/useContrast';
 
 // 끝난 상태별 제목 (일부 성공은 원래 문구)
 const TITLES: Partial<Record<RequestStatus, string>> = {

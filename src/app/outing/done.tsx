@@ -8,12 +8,12 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { describeDevice, isSafeState } from '@/features/outing/checks';
 import { useLatestOuting } from '@/features/outing/hooks/useLatestOuting';
+import { useContrastStyles } from '@/hooks/useContrast';
 import { useNow } from '@/hooks/useNow';
 import { requestsStore } from '@/stores/requests';
 import type { DeviceId, DeviceResult } from '@/types/api';
 import { DEVICE_LABELS } from '@/utils/device';
 import { formatDateTime, formatTime } from '@/utils/time';
-import { useContrastStyles } from '@/hooks/useContrast';
 
 const isChanged = (r: DeviceResult) => r.status === 'applied';
 const isCheckedOnly = (r: DeviceResult) =>

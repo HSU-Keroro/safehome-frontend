@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
-import { useContrast } from '@/hooks/useContrast';
 import type { SafetyAlert, SafetyLevel } from '@/features/main/types';
+import { useContrast } from '@/hooks/useContrast';
 
 /**
  * 현재 안전 상태 배너 (색 + 아이콘 + 글자 병행)

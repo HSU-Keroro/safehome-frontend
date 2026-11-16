@@ -7,9 +7,9 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { OUTING_DEVICES, toCheckItem, type CheckStatus } from '@/features/outing/checks';
 import { useOutingRedirect } from '@/features/outing/hooks/useOutingRedirect';
+import { useContrastStyles } from '@/hooks/useContrast';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import type { DeviceId } from '@/types/api';
-import { useContrastStyles } from '@/hooks/useContrast';
 
 const STATUS: Record<CheckStatus, { icon: string; tone: CardTone }> = {
   ok: { icon: '✓', tone: 'success' },

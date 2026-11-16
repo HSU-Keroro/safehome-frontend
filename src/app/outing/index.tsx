@@ -57,7 +57,7 @@ export default function OutingReady() {
             <Text variant="bold28">{'외출 전 30초만\n확인할게요'}</Text>
           </View>
           <Text variant="regular16" color={colors.white.darker}>
-            앱을 조작하지 않아도 '나갈게' 라고 말하면 시작해요
+            {"앱을 조작하지 않아도 '나갈게' 라고 말하면 시작해요"}
           </Text>
         </View>
 

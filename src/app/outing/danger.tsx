@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { describeDevice, isSafeState } from '@/features/outing/checks';
 import { useOutingRedirect } from '@/features/outing/hooks/useOutingRedirect';
+import { useContrastStyles } from '@/hooks/useContrast';
 import { useDevices } from '@/hooks/useDevices';
 import { useNow } from '@/hooks/useNow';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
@@ -16,7 +17,6 @@ import { decideRequest, refreshRequest } from '@/stores/requests';
 import type { ConfirmationDecision, DeviceId } from '@/types/api';
 import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils/device';
 import { formatAgo } from '@/utils/time';
-import { useContrastStyles } from '@/hooks/useContrast';
 
 // 승인 버튼 문구 (위험 항목이 하나일 때)
 const APPROVE_LABELS: Record<DeviceId, string> = {
