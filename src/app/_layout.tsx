@@ -1,3 +1,6 @@
+import { View } from 'react-native';
+import { RequestInbox } from '@/components/request/RequestInbox';
+import { RequestSpeech } from '@/components/request/RequestSpeech';
 import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -56,13 +59,17 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: 'slide_from_right',
-        }}
-      />
+      <View style={{ flex: 1 }}>
+        <RequestSpeech />
+        <RequestInbox />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: 'slide_from_right',
+          }}
+        />
+      </View>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/constants/Colors';
 import { useContrastStyles } from '@/hooks/useContrast';
+import { useLargeText } from '@/stores/settings';
 
 /**
  * 켜짐(초록) / 꺼짐(빨강) 스위치. 색과 함께 글자를 넣어 색만으로 구분하지 않게 한다.
@@ -27,6 +28,10 @@ export function OnOffSwitch({
   disabled,
 }: Props) {
   const styles = useContrastStyles(baseStyles);
+  const largeText = useLargeText();
+  // Reserve the same bounded width for both states, including the longer door label.
+  const longLabel = Math.max(onLabel.length, offLabel.length) > 3;
+  const width = longLabel ? (largeText ? 176 : 144) : (largeText ? 112 : 96);
   return (
     <Pressable
       onPress={() => onChange(!value)}
@@ -37,12 +42,13 @@ export function OnOffSwitch({
       accessibilityState={{ checked: value, disabled }}
       style={({ pressed }) => [
         styles.track,
+        { width },
         value ? styles.on : styles.off,
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}
     >
-      <Text variant="bold20" color={colors.white.normal} style={styles.label}>
+      <Text variant="bold20" color={colors.white.normal} numberOfLines={1} style={styles.label}>
         {value ? onLabel : offLabel}
       </Text>
       <View style={styles.thumb} />
@@ -52,9 +58,12 @@ export function OnOffSwitch({
 
 const baseStyles = StyleSheet.create({
   track: {
-    width: 96,
-    height: 36,
-    paddingHorizontal: 4,
+    flexGrow: 0,
+    flexShrink: 0,
+    minHeight: 36,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    gap: 6,
     alignItems: 'center',
     borderRadius: 18,
   },

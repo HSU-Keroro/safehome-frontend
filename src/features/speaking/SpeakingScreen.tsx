@@ -9,7 +9,10 @@ import { TranscriptBox } from '@/features/speaking/components/TranscriptBox';
 import { useContrastStyles } from '@/hooks/useContrast';
 
 type Props = {
+  question?: string | null;
   listening: boolean;
+  /** 녹음을 보내 알아듣는 중 */
+  recognizing?: boolean;
   transcript: string | null;
   onPressBack: () => void;
   onPressMic: () => void;
@@ -19,7 +22,9 @@ type Props = {
 };
 
 export function SpeakingScreen({
+  question,
   listening,
+  recognizing = false,
   transcript,
   onPressBack,
   onPressMic,
@@ -56,12 +61,18 @@ export function SpeakingScreen({
           <Text variant="bold24">편하게 말씀해 주세요</Text>
         </View>
 
+        {question && <View style={styles.question}>
+          <Text variant="bold20">이 질문에 답하고 있어요</Text>
+          <Text variant="regular20">{question}</Text>
+          <Text variant="regular16">“응” 또는 “아니”라고 말씀해 주세요</Text>
+        </View>}
+
         <MicButton listening={listening} onPress={onPressMic} />
 
-        <TranscriptBox transcript={transcript} listening={listening} />
+        <TranscriptBox transcript={transcript} listening={listening} recognizing={recognizing} />
 
         <View style={styles.actions}>
-          <Button label="명령 실행" onPress={onPressExecute} disabled={!transcript || listening} />
+          <Button label="명령 실행" onPress={onPressExecute} disabled={!transcript || listening || recognizing} />
           <Button label="다시 말하기" variant="outline" onPress={onPressRetry} />
           <Button label="취소" variant="outline" onPress={onPressCancel} />
         </View>
@@ -84,6 +95,7 @@ const baseStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  question: { padding: 16, gap: 8, borderWidth: 1.5, borderRadius: 12, borderColor: colors.black.normal },
   intro: {
     gap: 8,
   },

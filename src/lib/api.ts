@@ -13,11 +13,18 @@ import type {
 } from '@/types/api';
 
 /** 제어 · 점검 · 자연어 입력의 진입점. 202 는 접수일 뿐 성공이 아니다 */
-export const submitRequest = (input: RequestInput) =>
-  request<SubmitRequestResponse>(ENDPOINTS.requests, { method: 'POST', body: { input } });
+export const submitRequest = (input: RequestInput, replyToRequestId?: string) =>
+  request<SubmitRequestResponse>(ENDPOINTS.requests, {
+    method: 'POST',
+    // 확인 질문에 대한 말이면 그 질문의 요청 ID 를 함께 보낸다 (음성 대답 연결)
+    body: replyToRequestId ? { input, reply_to_request_id: replyToRequestId } : { input },
+  });
 
 export const getRequest = (requestId: string) =>
   request<RequestDetail>(ENDPOINTS.request(requestId));
+
+export const getPendingRequests = () =>
+  request<{ requests: RequestDetail[] }>(ENDPOINTS.pendingRequests);
 
 /** 승인(202) · 취소(200) */
 export const confirmRequest = (requestId: string, decision: ConfirmationDecision) =>

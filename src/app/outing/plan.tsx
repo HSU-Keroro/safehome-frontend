@@ -13,7 +13,7 @@ import { useContrastStyles } from '@/hooks/useContrast';
 // TODO: 음성 인식 결과 / AI가 만든 계획으로 교체
 const SPOKEN = '나갈게';
 const STEPS = [
-  { title: '집 안 기기 4개 상태 확인', desc: '가스 · 조명 · 전열기구 · 도어락' },
+  { title: '집 안 기기 9개 상태 확인', desc: '9종 상태 확인 · 커튼은 유지 · 나머지 필요한 조치는 승인 후 실행' },
   { title: '이상 항목만 근거와 함께 질문', desc: '위험한 작업은 확인 전 실행하지 않음' },
   { title: '승인된 작업 실행 후 결과 기록', desc: '완료·실패·건너뜀을 구분해 저장' },
 ];

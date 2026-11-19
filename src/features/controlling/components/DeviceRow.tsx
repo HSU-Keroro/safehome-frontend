@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { Button } from '@/components/ui/Button';
+import type { DeviceInput } from '@/types/api';
 import { OnOffSwitch } from '@/components/ui/OnOffSwitch';
 import { Text } from '@/components/ui/Text';
 import type { ControlDevice } from '@/features/controlling/types';
@@ -10,9 +12,18 @@ import type { ControlDevice } from '@/features/controlling/types';
 type Props = {
   device: ControlDevice;
   onChange: (on: boolean) => void;
+  onAction: (input: DeviceInput) => void;
 };
 
-export function DeviceRow({ device, onChange }: Props) {
+export function DeviceRow({ device, onChange, onAction }: Props) {
+  if (device.actions) return (
+    <View style={{ gap: 12 }}>
+      <Text variant="bold24">{device.label} · {device.stateLabel}</Text>
+      {device.actions.map(({ label, input }) => (
+        <Button key={label} label={label} variant="outline" disabled={device.disabled} onPress={() => onAction(input)} />
+      ))}
+    </View>
+  );
   return (
     <View style={styles.row}>
       <Text variant="bold24" style={styles.label}>

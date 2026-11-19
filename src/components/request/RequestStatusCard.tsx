@@ -153,7 +153,8 @@ function ConfirmationPanel({ request }: { request: TrackedRequest }) {
     );
   }
 
-  const disabled = deciding || expired;
+  const disabled = deciding || expired || !Number.isFinite(expiresAt) || request.decided
+    || !!request.superseded_by || !!request.lost_message;
 
   return (
     <View style={styles.confirm}>

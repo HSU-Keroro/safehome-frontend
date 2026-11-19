@@ -3,8 +3,8 @@
  * 서버 JSON 필드 이름(snake_case)을 그대로 쓴다
  */
 
-/** 제어할 수 있는 기기 4종 */
-export type DeviceId = 'light' | 'gas' | 'heater' | 'door';
+/** 제어할 수 있는 기기 9종 */
+export type DeviceId = 'light' | 'gas' | 'heater' | 'door' | 'air_conditioner' | 'tv' | 'air_purifier' | 'curtain' | 'robot_vacuum';
 
 /** 기기 목록에만 나오는 기기까지 포함. gas_sensor 는 보기 전용 */
 export type ListedDeviceId = DeviceId | 'gas_sensor';
@@ -16,9 +16,10 @@ export type Evidence = 'sensor' | 'actuator_report' | 'simulated' | 'unknown';
 
 /** 기기별 상태. 값을 모르면 'unknown' */
 export type DeviceState =
-  | { position: 'open' | 'closed' | 'unknown' } // gas: 가스 밸브 위치
+  | { position: 'open' | 'closed' | 'unknown'; flame?: 'on' | 'off' | 'unknown' } // gas: 가스 밸브 위치
   | { power: 'on' | 'off' | 'unknown' } // light, heater: 전원
-  | { lock: 'locked' | 'unlocked' | 'unknown' } // door: 도어락 잠금
+  | { lock: 'locked' | 'unlocked' | 'unknown'; door_open?: 'open' | 'closed' | 'unknown' } // door: 도어락 잠금
+  | { mode: 'cleaning' | 'paused' | 'stopped' | 'off' | 'returning' | 'docked' | 'unknown' }
   | { alarm: 'normal' | 'detected' | 'unknown' }; // gas_sensor: 가스 감지
 
 export type RequestStatus =
@@ -67,6 +68,11 @@ export type DeviceActions = {
   gas: 'close' | 'get_state';
   heater: 'turn_off' | 'get_state';
   door: 'lock' | 'get_state';
+  air_conditioner: 'turn_on' | 'turn_off' | 'get_state';
+  tv: 'turn_on' | 'turn_off' | 'get_state';
+  air_purifier: 'turn_on' | 'turn_off' | 'get_state';
+  curtain: 'open' | 'close' | 'get_state';
+  robot_vacuum: 'start' | 'pause' | 'stop' | 'turn_off' | 'return_to_base' | 'get_state';
 };
 
 export type DeviceInput = {
@@ -77,6 +83,7 @@ export type DeviceInput = {
 export type RequestInput =
   | { type: 'text'; text: string }
   | { type: 'routine'; name: RoutineName }
+  | { type: 'status' }
   | DeviceInput;
 
 /** 202 — 접수만 된 것. 성공이 아니다 */

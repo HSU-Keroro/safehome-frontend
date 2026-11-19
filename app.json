@@ -15,15 +15,21 @@
     "plugins": [
       "expo-router",
       [
-      "expo-splash-screen",
-      {
-        "image": "./assets/images/icon.png",
-        "imageWidth": 220,
-        "resizeMode": "contain",
-        "backgroundColor": "#FEDEB2"
-      }
-    ],
-      "expo-secure-store"
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#FEDEB2"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "말로 명령하기를 위해 마이크를 사용해요."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

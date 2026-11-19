@@ -10,11 +10,16 @@ import { useContrastStyles } from '@/hooks/useContrast';
 type Props = {
   transcript: string | null;
   listening: boolean;
+  recognizing?: boolean;
 };
 
-export function TranscriptBox({ transcript, listening }: Props) {
+export function TranscriptBox({ transcript, listening, recognizing = false }: Props) {
   const styles = useContrastStyles(baseStyles);
-  const placeholder = listening ? '듣고 있어요…' : '마이크를 눌러 말씀해 주세요';
+  const placeholder = listening
+    ? '듣고 있어요… 다 말하면 마이크를 다시 눌러 주세요'
+    : recognizing
+      ? '알아듣는 중이에요…'
+      : '마이크를 눌러 말씀해 주세요';
 
   return (
     <View style={styles.box} accessibilityLiveRegion="polite">

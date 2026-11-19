@@ -15,7 +15,7 @@ import { goBackOrMain } from '@/lib/navigation';
 import type { DeviceId } from '@/types/api';
 import { formatTime } from '@/utils/time';
 
-const ITEMS = ['가스', '켜진 조명', '전열기구', '현관 도어락'];
+const ITEMS = ['가스 밸브', '조명', '전열기구', '도어락', 'TV', '에어컨', '공기청정기', '커튼', '로봇청소기'];
 
 export default function OutingReady() {
   const { devices } = useDevices();
@@ -25,8 +25,8 @@ export default function OutingReady() {
   // 점검 대상 기기가 모두 연결돼 있고 안전한 상태여야 '안전'
   const outingDevices = devices?.filter((d) => OUTING_DEVICES.includes(d.device_id as DeviceId));
   const allSafe =
-    !!outingDevices?.length &&
-    outingDevices.every((d) => d.online && isSafeState(d.device_id as DeviceId, d.state));
+    outingDevices?.length === OUTING_DEVICES.length &&
+    outingDevices.every((d) => d.online && d.freshness === 'fresh' && isSafeState(d.device_id as DeviceId, d.state));
 
   const lastCheckedAt =
     latest.kind === 'loaded'
