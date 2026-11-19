@@ -13,24 +13,17 @@ import { useDevices } from '@/hooks/useDevices';
 import { useNow } from '@/hooks/useNow';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import { errorMessage } from '@/lib/http';
+import { useVisibleRequest } from '@/stores/requestUi';
 import { decideRequest, refreshRequest } from '@/stores/requests';
-import type { ConfirmationDecision, DeviceId } from '@/types/api';
+import type { ConfirmationDecision } from '@/types/api';
 import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils/device';
 import { formatAgo } from '@/utils/time';
-
-// 승인 버튼 문구 (위험 항목이 하나일 때)
-const APPROVE_LABELS: Partial<Record<DeviceId, string>> = {
-  gas: '가스 잠그고 계속',
-  heater: '전열기구 끄고 계속',
-  light: '조명 끄고 계속',
-  door: '도어락 잠그고 계속',
-  tv: 'TV 끄고 계속', air_conditioner: '에어컨 끄고 계속', air_purifier: '공기청정기 끄고 계속', robot_vacuum: '청소기 끄고 계속',
-};
 
 export default function OutingDanger() {
   const styles = useContrastStyles(baseStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const request = useTrackedRequest(id);
+  useVisibleRequest(request?.request_id ?? null);
   const { devices } = useDevices();
   const now = useNow(1000);
   const [deciding, setDeciding] = useState(false);
@@ -111,12 +104,12 @@ export default function OutingDanger() {
 
         <View style={styles.buttons}>
           <Button
-            label={risky.length === 1 ? (APPROVE_LABELS[first.device_id] ?? '승인하고 계속') : '모두 처리하고 계속'}
+            label="승인"
             disabled={deciding || expired || !request}
             onPress={() => decide('approve')}
           />
           <Button
-            label="직접 확인할게요"
+            label="취소"
             variant="secondary"
             disabled={deciding || expired || !request}
             onPress={() => decide('cancel')}

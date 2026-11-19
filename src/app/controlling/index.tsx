@@ -39,6 +39,7 @@ export default function Controlling() {
         onChangeDevice={(id, on) => submit(toggleInput(id as DeviceId, on))}
       />
       <RequestDialog
+        brief
         request={request}
         submitting={submitting}
         submitError={submitError}

@@ -23,7 +23,13 @@
           "backgroundColor": "#FEDEB2"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "말로 명령하기를 위해 마이크를 사용해요."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

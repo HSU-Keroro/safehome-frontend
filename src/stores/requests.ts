@@ -1,4 +1,4 @@
-import { confirmRequest, getRequest } from '@/lib/api';
+import { confirmRequest, getPendingRequests, getRequest } from '@/lib/api';
 import { createStore } from '@/lib/createStore';
 import { ApiError } from '@/lib/http';
 import type {
@@ -82,6 +82,25 @@ export function trackRequest(id: string, status: RequestStatus, startedAt: numbe
 
 const refreshing = new Set<string>();
 const refreshAgain = new Set<string>();
+
+let loadingPending = false;
+/** 앱이 꺼져 있거나 연결이 끊겨 놓친 보드 질문도 같은 세션에서 복구한다. */
+export async function refreshPendingRequests() {
+  if (loadingPending) return;
+  loadingPending = true;
+  try {
+    const { requests } = await getPendingRequests();
+    for (const detail of requests) {
+      if (isOutdated(detail.request_id, detail.status)) continue;
+      patch(detail.request_id, { ...detail, results: detail.results ?? [] });
+      linkRelated(detail.request_id, detail.status, detail.related_request_id);
+    }
+  } catch {
+    // 오프라인을 취소나 실행 실패로 바꾸지 않는다. 다음 동기화에서 재조회한다.
+  } finally {
+    loadingPending = false;
+  }
+}
 
 /** GET 으로 다시 읽어 합친다. 네트워크 오류는 실행 실패로 보지 않고 상태를 그대로 둔다 */
 export async function refreshRequest(id: string) {

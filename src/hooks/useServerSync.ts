@@ -5,7 +5,7 @@ import { createEventSocket } from '@/lib/ws';
 import { addAlert } from '@/stores/alerts';
 import { checkHealth, connectionStore, setServerReach, setSocketStatus } from '@/stores/connection';
 import { refreshDevices, scheduleDevicesRefresh } from '@/stores/devices';
-import { getPendingIds, handleRequestUpdated, refreshRequest } from '@/stores/requests';
+import { getPendingIds, handleRequestUpdated, refreshPendingRequests, refreshRequest } from '@/stores/requests';
 import type { ServerEvent } from '@/types/api';
 
 // WS 를 못 쓰는 동안 진행 중 요청을 이 간격으로 조회
@@ -31,6 +31,7 @@ function handleEvent(event: ServerEvent) {
 
 /** (재)연결 직후 — 끊긴 동안 놓친 변화를 REST 로 다시 읽는다 */
 function resync() {
+  refreshPendingRequests();
   refreshDevices();
   getPendingIds().forEach(refreshRequest);
 }
@@ -38,6 +39,7 @@ function resync() {
 /** 동기화 시작. 정리 함수를 돌려준다 */
 function startSync() {
   checkHealth();
+  resync();
 
   const socket = createEventSocket({
     url: WS_URL,
@@ -53,6 +55,7 @@ function startSync() {
   const subscription = AppState.addEventListener('change', (state) => {
     if (state === 'active') {
       checkHealth();
+      resync();
       socket.start();
     } else if (state === 'background') {
       socket.stop();
@@ -61,6 +64,7 @@ function startSync() {
 
   const poll = setInterval(() => {
     if (connectionStore.get().socket === 'open' || AppState.currentState === 'background') return;
+    refreshPendingRequests();
     getPendingIds().forEach(refreshRequest);
   }, POLL_INTERVAL_MS);
 
@@ -80,10 +84,11 @@ let stopSync: (() => void) | null = null;
  *  - 시작 · 포그라운드 복귀 시 헬스체크
  *  - 포그라운드 동안 WS 연결, 백그라운드로 가면 정리
  *  - WS 가 끊긴 동안은 진행 중 요청을 폴링
- * TODO: 루트 레이아웃(app/_layout.tsx)에서 한 번만 부르도록 — 담당자와 협의 후
+ * 루트의 RequestInbox에서도 연결하여 설정 화면에서도 질문을 놓치지 않는다
  */
-export function useServerSync() {
+export function useServerSync(enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     users += 1;
     if (users === 1) stopSync = startSync();
     return () => {
@@ -93,5 +98,5 @@ export function useServerSync() {
         stopSync = null;
       }
     };
-  }, []);
+  }, [enabled]);
 }

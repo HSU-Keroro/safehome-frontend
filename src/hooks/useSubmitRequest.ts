@@ -21,7 +21,7 @@ export function useSubmitRequest() {
   const sendingRef = useRef(false);
   const request = useTrackedRequest(requestId);
 
-  const submit = async (input: RequestInput) => {
+  const submit = async (input: RequestInput, replyToRequestId?: string) => {
     if (sendingRef.current) return null;
     sendingRef.current = true;
     setSubmitting(true);
@@ -29,7 +29,7 @@ export function useSubmitRequest() {
     setRequestId(null);
     try {
       const startedAt = Date.now();
-      const res = await submitRequest(input);
+      const res = await submitRequest(input, replyToRequestId);
       trackRequest(res.request_id, res.status, startedAt);
       setRequestId(res.request_id);
       return res.request_id;
@@ -54,5 +54,5 @@ export function useSubmitRequest() {
     setSubmitError(null);
   };
 
-  return { submit, submitting, submitError, request, busy, dismiss };
+  return { submit, submitting, submitError, request, busy, dismiss, follow: setRequestId };
 }
