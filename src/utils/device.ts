@@ -33,7 +33,6 @@ export function describeState(state: DeviceState | null) {
 export function describeStateWithEvidence(state: DeviceState | null, evidence: Evidence) {
   const text = describeState(state);
   if (evidence === 'actuator_report') return `${text} (장치 보고)`;
-  if (evidence === 'simulated') return `${text} (모의값)`;
   return text;
 }
 
@@ -42,11 +41,11 @@ export function describeResult(result: DeviceResult) {
   const state = result.state ? ` · ${describeStateWithEvidence(result.state, result.evidence)}` : '';
   switch (result.status) {
     case 'applied':
-      return `장치가 처리했다고 보고${state}`;
+      return `완료${state}`;
     case 'observed':
-      return `상태 확인${state}`;
+      return result.state ? describeStateWithEvidence(result.state, result.evidence) : '상태 알 수 없음';
     case 'already_satisfied':
-      return `이미 ${describeState(result.state)} 상태라 제어하지 않음`;
+      return `${describeStateWithEvidence(result.state, result.evidence)} · 변경 없음`;
     case 'failed':
       return result.error?.message ?? '실패';
     case 'timeout':

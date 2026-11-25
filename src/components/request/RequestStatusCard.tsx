@@ -11,6 +11,7 @@ import { connectionStore } from '@/stores/connection';
 import { decideRequest, refreshRequest, type TrackedRequest } from '@/stores/requests';
 import type { ConfirmationDecision, RequestStatus } from '@/types/api';
 import { REQUEST_STATUS_LABELS, isInProgress } from '@/utils/request';
+import { requestDisplayMessage } from '@/utils/requestPresentation';
 
 export const REQUEST_TONES: Record<RequestStatus, CardTone> = {
   accepted: 'muted',
@@ -31,7 +32,7 @@ export const REQUEST_TONES: Record<RequestStatus, CardTone> = {
 const CLOSE_CODES = ['REQUEST_NOT_FOUND', 'REQUEST_NOT_PENDING', 'CONFIRMATION_EXPIRED'];
 
 /**
- * 요청 진행 · 결과 카드. 안내 문구는 서버 message 를 그대로 보여준다
+ * 요청 진행 · 결과 카드. 질문·오류는 유지하고 결과 안내의 반복만 줄인다
  *  - 진행 중  : 로딩 + message
  *  - 확인 대기: message + 남은 시간 + [승인] [취소]
  *  - 끝       : 상태 + message + 기기별 결과 (일부 성공은 기기별로 나눠 보여준다)
@@ -75,6 +76,7 @@ export function RequestStatusCard({ request, submitting, submitError }: Props) {
   }
 
   const inProgress = isInProgress(request.status);
+  const message = requestDisplayMessage(request);
 
   return (
     <View accessibilityLiveRegion="polite">
@@ -84,7 +86,7 @@ export function RequestStatusCard({ request, submitting, submitError }: Props) {
           <Text variant="semibold20">{REQUEST_STATUS_LABELS[request.status]}</Text>
         </View>
 
-        {request.message ? <Text variant="regular16">{request.message}</Text> : null}
+        {message ? <Text variant="regular16">{message}</Text> : null}
 
         {request.status === 'awaiting_confirmation' && (
           <ConfirmationPanel key={request.request_id} request={request} />
@@ -100,7 +102,7 @@ export function RequestStatusCard({ request, submitting, submitError }: Props) {
 
         {inProgress && socket !== 'open' && (
           <Text variant="regular15" color={colors.white.darker}>
-            실시간 연결이 끊겨 있어 잠시마다 결과를 확인하고 있어요.
+            실시간 연결 끊김 · 결과 확인 중
           </Text>
         )}
       </Card>
@@ -161,7 +163,7 @@ function ConfirmationPanel({ request }: { request: TrackedRequest }) {
       {remaining !== null && (
         <Text variant="semibold16" color={expired ? colors.red.normal : colors.blue.darker}>
           {expired
-            ? '확인 시간이 지났어요. 상태를 다시 확인하고 있어요.'
+            ? '승인 시간 만료 · 상태 확인 중'
             : `남은 시간 ${formatRemaining(remaining)}`}
         </Text>
       )}
