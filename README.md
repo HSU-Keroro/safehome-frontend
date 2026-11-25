@@ -287,3 +287,7 @@ node scripts/test-device-policy.cjs
 ```
 
 연결 API와 보드 실행은 `safehome-backend/docs/voice-device9-integration.md`, `safehome-ai/docs/shared-voice-integration.md`를 참고하세요. 두 음성 모듈은 `npx expo install expo-audio expo-file-system`으로 SDK 호환 버전을 설치한 구성입니다.
+
+## 시연 설정과 음성 경로
+
+[루틴·안내 설정, 입력 전환과 검사](docs/local-demo.md)를 참고하세요.
