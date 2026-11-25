@@ -61,6 +61,12 @@ function isOutdated(id: string, status: RequestStatus) {
 /** 재검사로 새 확인 요청이 오면 이전 요청의 확인 UI 를 닫고 새 요청으로 넘긴다 */
 function linkRelated(id: string, status: RequestStatus, relatedId: string | null) {
   if (relatedId && status === 'awaiting_confirmation' && requestsStore.get()[relatedId]) {
+    // Re-proposals keep the originating app's speech ownership. A board
+    // request has no local started_at, even if its question is visible here.
+    const parent = requestsStore.get()[relatedId];
+    if (parent.started_at !== null && requestsStore.get()[id]?.started_at === null) {
+      patch(id, { started_at: parent.started_at });
+    }
     patch(relatedId, { superseded_by: id });
   }
 }

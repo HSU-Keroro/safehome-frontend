@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Text } from '@/components/ui/Text';
-import { disposeResultSpeech, pauseResultSpeech, playResultSpeech, resultSpeechStore } from '@/lib/resultSpeech';
+import { disposeResultSpeech, pauseResultSpeech, playResultSpeech, resultSpeechStore, skipAutomaticSpeech } from '@/lib/resultSpeech';
 import { loadSettings, settingsStore } from '@/stores/settings';
 import { requestsStore } from '@/stores/requests';
 
@@ -14,7 +14,11 @@ export function RequestSpeech() {
     return disposeResultSpeech;
   }, []);
   useEffect(() => {
-    if (!enabled) { pauseResultSpeech(); return; }
+    if (!enabled) {
+      pauseResultSpeech();
+      skipAutomaticSpeech(Object.values(requests));
+      return;
+    }
     for (const request of Object.values(requests)) {
       if (request.started_at !== null) void playResultSpeech(request, true);
     }

@@ -4,7 +4,10 @@ import {
   setAudioModeAsync,
   useAudioRecorder,
 } from 'expo-audio';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { holdPhoneAudio } from '@/lib/inputLease';
+import { isInProgress } from '@/utils/request';
 import { RequestDialog } from '@/components/request/RequestDialog';
 import { SpeakingScreen } from '@/features/speaking/SpeakingScreen';
 import { useNow } from '@/hooks/useNow';
@@ -30,6 +33,34 @@ export default function Speaking() {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const { submit, submitting, submitError, request, dismiss, follow } = useSubmitRequest();
   const busyRef = useRef(false);
+  const releaseInput = useRef<(() => void) | null>(null);
+  const mounted = useRef(true);
+  const releaseCapture = () => { releaseInput.current?.(); releaseInput.current = null; };
+  useEffect(() => {
+    mounted.current = true;
+    const stopCapture = () => {
+      const release = releaseInput.current;
+      releaseInput.current = null;
+      // Finish stopping native capture before the board is allowed to listen.
+      void recorder.stop().catch(() => {}).finally(() => release?.());
+    };
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        stopCapture();
+        pauseResultSpeech();
+        setListening(false);
+      }
+    });
+    return () => {
+      mounted.current = false;
+      subscription.remove();
+      stopCapture();
+    };
+  }, [recorder]);
+  useEffect(() => {
+    // Capture ends before any question/result audio; its player holds its own lease.
+    if (request && !isInProgress(request.status)) releaseCapture();
+  }, [request]);
   // 확인 창을 닫아도 질문은 서버에 남아 있으므로, 마지막 요청을 따로 따라가며 말로 대답할 수 있게 한다
   const [lastId, setLastId] = useState<string | null>(null);
   const last = useTrackedRequest(lastId);
@@ -46,18 +77,32 @@ export default function Speaking() {
     setVoiceError(null);
     try {
       pauseResultSpeech();
+      releaseCapture();
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) {
         setVoiceError('마이크 권한이 필요해요. 휴대폰 설정에서 마이크를 허용해 주세요.');
         return;
       }
+      releaseCapture();
+      releaseInput.current = await holdPhoneAudio(() => {
+        releaseInput.current = null;
+        void recorder.stop().catch(() => {});
+        setListening(false);
+        setVoiceError('연결이 끊겨 녹음을 중단했어요. 다시 눌러 주세요.');
+      });
+      if (!mounted.current || (AppState.currentState && AppState.currentState !== 'active')) {
+        releaseCapture();
+        return;
+      }
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
+      if (!mounted.current || !releaseInput.current) return;
       recorder.record();
       setListening(true);
     } catch (e) {
+      releaseCapture();
       console.warn('[voice] 녹음 시작 실패', e);
-      setVoiceError('녹음을 시작하지 못했어요. 다시 눌러 주세요.');
+      setVoiceError(errorMessage(e));
     } finally {
       busyRef.current = false;
     }
@@ -75,8 +120,9 @@ export default function Speaking() {
       if (!uri) throw new Error('녹음 파일 없음');
       const text = await transcribeRecording(uri);
       if (text) setTranscript(text);
-      else setVoiceError('말씀을 알아듣지 못했어요. 다시 말해 주세요.');
+      else { releaseCapture(); setVoiceError('말씀을 알아듣지 못했어요. 다시 말해 주세요.'); }
     } catch (e) {
+      releaseCapture();
       setVoiceError(e instanceof Error && e.message === '녹음 파일 없음' ? '녹음이 저장되지 않았어요.' : errorMessage(e));
     } finally {
       setRecognizing(false);
@@ -88,6 +134,7 @@ export default function Speaking() {
     const text = transcript?.trim();
     if (!text) return;
     if (replyTargetId && !pendingId) {
+      releaseCapture();
       setVoiceError('이 질문은 이미 처리되었거나 확인 시간이 지났어요. 다시 요청해 주세요.');
       setReplyTarget(null);
       return;
@@ -101,6 +148,7 @@ export default function Speaking() {
         setReplyTarget(null);
         setTranscript(null);
       } catch (e) {
+        releaseCapture();
         setVoiceError(errorMessage(e));
       }
       return;
@@ -111,7 +159,7 @@ export default function Speaking() {
       setReplyTarget(null);
       setLastId(id);
       setTranscript(null);
-    }
+    } else releaseCapture();
   };
 
   return (

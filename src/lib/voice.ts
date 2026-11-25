@@ -39,7 +39,7 @@ export async function transcribeRecording(uri: string) {
 }
 
 /** 설정의 음성 속도 → 음성 합성 속도 (1.0 = 기본) */
-const SPEED: Record<VoiceSpeed, number> = { slow: 0.8, normal: 1.0, fast: 1.2 };
+const SPEED: Record<VoiceSpeed, number> = { slow: 0.65, normal: 1.0, fast: 1.5 };
 
 /**
  * 요청 결과를 읽어 주는 음성. 문장은 백엔드가 검증된 결과로 만든다 (모델 답변 아님)

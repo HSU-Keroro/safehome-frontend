@@ -10,6 +10,7 @@ const player = {
   remove() { removed++; }, addListener(_, fn) { listener = fn; return { remove() {} }; },
 };
 const mocks = {
+  '@/lib/inputLease': { holdPhoneAudio: async () => () => {} },
   'expo-audio': {
     createAudioPlayer() { players++; return player; },
     async setIsAudioActiveAsync() {}, async setAudioModeAsync(mode) { lastMode = mode; },
@@ -30,7 +31,7 @@ new Function('require', 'module', 'exports', code)((name) => {
   assert.ok(mocks[name], name); return mocks[name];
 }, mod, mod.exports);
 const api = mod.exports;
-const request = { request_id: 'one', status: 'succeeded', message: '완료', lost_message: null, superseded_by: null };
+const request = { request_id: 'one', started_at: Date.now(), status: 'succeeded', message: '완료', lost_message: null, superseded_by: null };
 async function main() {
   await api.playResultSpeech(request, true);
   await api.playResultSpeech({ ...request }, true);
