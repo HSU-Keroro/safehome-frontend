@@ -268,3 +268,26 @@ import { colors } from '@/constants/colors';
 - 라이브러리는 `npm i` 대신 **`npx expo install <패키지>`** 로 설치합니다. (SDK 호환 버전 자동 선택)
 - 커밋 전 `npm run lint`로 검사합니다.
 - 커밋 메시지 예시: `feat: 로그인 화면 추가`, `fix: ...`, `chore: ...`, `refactor: ...`
+
+## 9종 기기·앱 음성 통합
+
+- `.env.example`을 참고해 API/WS 주소와 개발용 토큰을 설정합니다. 실제 폰에서는 localhost 대신 백엔드가 실행되는 PC의 LAN 주소를 사용해야 합니다. 백엔드도 LAN bind와 동일한 토큰이 필요합니다. 이 토큰은 앱 번들에 포함되는 개발용이며 실제 인증·페어링은 별도입니다.
+- `expo-audio`로 녹음 시작/종료 후 파일 바이트를 업로드하고 인식 문장을 표시합니다. ‘명령 실행’으로 기존 요청 흐름에 제출합니다. 백엔드 ffmpeg와 STT/TTS API 준비가 필요합니다.
+- 확인 질문은 승인·취소 버튼과 현재 질문에 대한 음성 답변을 지원합니다. WS 재연결과 앱 복귀 시 `/requests/pending`으로 미응답 질문을 복구합니다.
+- 결과·질문 자동 음성은 설정에 따라 한 번 재생하고 다시 듣기는 수동 재생합니다. 녹음 시작 시 재생을 중지합니다. 단순 제어 결과는 짧게 표시하고 확인 질문은 공통 UI로 처리합니다.
+- 에뮬레이터에서 실제 녹음·시뮬레이터 반영·자동/수동 TTS를 확인했습니다. 실제 Galaxy 기기와 최신 파이·앱 교차 승인/재연결의 전체 시험은 별도입니다.
+- 앱이 회원가입 화면으로 시작하는 것은 저장된 가입 표시를 읽는 기존 진입 정책입니다. 시연을 위해 가입 데이터를 코드에서 강제로 변경하지 않습니다.
+
+```bash
+npx tsc --noEmit
+npm run lint
+node scripts/test-request-flow.cjs
+node scripts/test-result-speech.cjs
+node scripts/test-device-policy.cjs
+```
+
+연결 API와 보드 실행은 `safehome-backend/docs/voice-device9-integration.md`, `safehome-ai/docs/shared-voice-integration.md`를 참고하세요. 두 음성 모듈은 `npx expo install expo-audio expo-file-system`으로 SDK 호환 버전을 설치한 구성입니다.
+
+## 시연 설정과 음성 경로
+
+[루틴·안내 설정, 입력 전환과 검사](docs/local-demo.md)를 참고하세요.

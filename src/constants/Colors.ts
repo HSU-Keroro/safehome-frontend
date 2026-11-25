@@ -9,6 +9,7 @@
  *       <View style={{ backgroundColor: colors.blue.normal }} />
  */
 export const colors = {
+  background: '#FFFFFF',
   white: {
     light: '#FFFFFF',
     lightHover: '#FFFFFF',
@@ -95,5 +96,12 @@ export const colors = {
   box: {
     text: '#B04628',
     background: '#FFF6EA',
+    border: '#D9822B',
+  },
+
+  // TODO: 피그마 값으로 확인 (스크린샷에서 추출한 근사값)
+  orange: {
+    normal: '#E46A45',
+    normalActive: '#B4482A',
   },
 } as const;
