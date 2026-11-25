@@ -18,7 +18,10 @@ export default function Main() {
   const server = connectionStore.useSelector((s) => s.server);
   const now = useNow(30_000);
 
-  const statuses = devices?.map(toDeviceStatus) ?? null;
+  // 한 번도 보고된 적 없는 미구성 감지기만 제외한다. 실제 감지기의 경고는 유지한다.
+  const statuses = devices?.filter((device) => device.device_id !== 'gas_sensor'
+    || device.online || device.reported_at !== null || device.evidence !== 'unknown')
+    .map(toDeviceStatus) ?? null;
 
   return (
     <>

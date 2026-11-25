@@ -17,4 +17,6 @@ export type DeviceStatus = {
   label: string;
   value: string;
   level: SafetyLevel;
+  gasValvePosition?: 'open' | 'closed' | 'unknown';
+  activity?: 'active' | 'inactive' | 'secured' | 'idle' | 'paused' | 'unknown';
 };
