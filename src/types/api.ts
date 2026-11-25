@@ -95,7 +95,7 @@ export type SubmitRequestResponse = {
 export type RequestDetail = {
   request_id: string;
   status: RequestStatus;
-  /** 서버가 검증한 안내 문구. 그대로 보여준다 */
+  /** 서버가 검증한 안내 문구. 화면에서는 반복되는 결과 설명만 간결하게 표시한다 */
   message: string;
   confirmation_expires_at: string | null;
   related_request_id: string | null;
