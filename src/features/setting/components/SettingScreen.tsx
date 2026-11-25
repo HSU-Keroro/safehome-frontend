@@ -23,6 +23,8 @@ const ACCESSIBILITY_ITEMS: { key: keyof AccessibilitySettings; label: string }[]
 ];
 
 type Props = {
+  settingsMessage?: string;
+  onRetrySettings: () => void;
   routines: RoutineSummary[];
   accessibility: AccessibilitySettings;
   voiceSpeed: VoiceSpeed;
@@ -37,6 +39,8 @@ type Props = {
 };
 
 export function SettingScreen({
+  settingsMessage,
+  onRetrySettings,
   routines,
   accessibility,
   voiceSpeed,
@@ -70,6 +74,11 @@ export function SettingScreen({
           <Text variant="bold28">설정</Text>
         </View>
 
+        {settingsMessage && (
+          <Pressable onPress={onRetrySettings} accessibilityRole="button">
+            <Text variant="regular16" accessibilityRole="alert">{settingsMessage} · 다시 확인</Text>
+          </Pressable>
+        )}
         <SettingSection title="안전 루틴">
           {routines.map((routine) => (
             <SettingRow
@@ -91,6 +100,9 @@ export function SettingScreen({
               />
             </SettingRow>
           ))}
+          <Text variant="regular16" color={colors.white.darker}>
+            앱 요청은 휴대폰에서, 외부 마이크 요청은 연결된 스피커에서 안내해요.
+          </Text>
           <VoiceSpeedSlider value={voiceSpeed} onChange={onChangeVoiceSpeed} />
         </SettingSection>
 
