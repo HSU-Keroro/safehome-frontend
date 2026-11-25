@@ -74,12 +74,11 @@ export default function OutingDone() {
 
         <View style={styles.cards}>
           <Card tone="success">
-            <Text variant="semibold18">결과 전체 확인 완료</Text>
+            <Text variant="semibold18">점검 완료</Text>
             <Text variant="regular16" color={colors.white.darker}>
               {RESULT.finishedAt}
               {duration ? ` · 총 ${duration}` : ''}
             </Text>
-            <Text variant="regular16">기기별 응답을 바탕으로 처리 결과를 표시합니다.</Text>
           </Card>
 
           <Card>
@@ -88,7 +87,7 @@ export default function OutingDone() {
           </Card>
 
           <Card>
-            <Text variant="semibold18">상태만 확인한 항목</Text>
+            <Text variant="semibold18">변경 없는 항목</Text>
             <CheckList items={RESULT.checkedOnly} />
           </Card>
 
@@ -110,7 +109,7 @@ export default function OutingDone() {
 
         <View style={styles.buttons}>
           <Button
-            label="결과 음성으로 듣기"
+            label="음성으로 듣기"
             variant="outline"
             onPress={() => {
               // TODO: TTS로 결과 읽기

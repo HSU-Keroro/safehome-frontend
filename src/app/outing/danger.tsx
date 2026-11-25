@@ -18,6 +18,7 @@ import { decideRequest, refreshRequest } from '@/stores/requests';
 import type { ConfirmationDecision } from '@/types/api';
 import { DEVICE_LABELS, describeState, describeStateWithEvidence } from '@/utils/device';
 import { formatAgo } from '@/utils/time';
+import { requestDisplayMessage } from '@/utils/requestPresentation';
 
 export default function OutingDanger() {
   const styles = useContrastStyles(baseStyles);
@@ -83,7 +84,7 @@ export default function OutingDanger() {
 
         <View style={styles.section}>
           <Text variant="regular20" color={colors.white.darker}>
-            왜 위험으로 판단했나요?
+            확인이 필요한 기기
           </Text>
           <Card>
             {risky.map((r, i) => (
@@ -98,7 +99,7 @@ export default function OutingDanger() {
         <Card tone="muted">
           <Text variant="semibold18">승인하면 실행할 작업</Text>
           <Text variant="regular16" color={colors.white.darker}>
-            {request?.message ?? ''}
+            {request ? requestDisplayMessage(request) : ''}
           </Text>
         </Card>
 
@@ -118,8 +119,8 @@ export default function OutingDanger() {
 
         <Text variant="regular15" color={error ? colors.red.normal : colors.white.darker}>
           {error ??
-            `사용자 확인 전에는 기기가 제어되지 않습니다.${
-              remaining !== null ? ` (남은 시간 ${remaining}초)` : ''
+            `승인 후 실행해요.${
+              remaining !== null ? ` · 남은 시간 ${remaining}초` : ''
             }`}
         </Text>
       </ScrollView>

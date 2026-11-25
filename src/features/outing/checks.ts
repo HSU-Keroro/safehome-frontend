@@ -23,7 +23,7 @@ const GOALS: Partial<Record<DeviceId, string>> = Object.fromEntries(
 const EVIDENCE_LABELS: Record<Evidence, string> = {
   sensor: '센서',
   actuator_report: '장치 보고',
-  simulated: '모의값',
+  simulated: '',
   unknown: '근거 없음',
 };
 
@@ -60,7 +60,7 @@ export function toCheckItem(id: DeviceId, result: DeviceResult | undefined): Che
   const title = DEVICE_LABELS[id];
   if (!result) return { id, title, label: '확인 중', source: '응답 대기', status: 'pending' };
 
-  const source = `${EVIDENCE_LABELS[result.evidence]} · ${describeState(result.state)}`;
+  const source = [EVIDENCE_LABELS[result.evidence], describeState(result.state)].filter(Boolean).join(' · ');
   switch (result.status) {
     case 'failed':
       return { id, title, label: '실패', source: result.error?.message ?? source, status: 'danger' };

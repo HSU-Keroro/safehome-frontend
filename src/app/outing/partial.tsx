@@ -12,6 +12,7 @@ import { useContrastStyles } from '@/hooks/useContrast';
 import { useTrackedRequest } from '@/hooks/useTrackedRequest';
 import type { DeviceResult, RequestStatus } from '@/types/api';
 import { DEVICE_LABELS } from '@/utils/device';
+import { requestDisplayMessage } from '@/utils/requestPresentation';
 
 // 끝난 상태별 제목 (일부 성공은 원래 문구)
 const TITLES: Partial<Record<RequestStatus, string>> = {
@@ -32,7 +33,7 @@ function problemTitle(r: DeviceResult) {
 }
 
 function problemDetail(r: DeviceResult) {
-  if (r.status === 'timeout') return '상태를 확인할 수 없습니다.\n처리됐다고 추측하지 않을게요.';
+  if (r.status === 'timeout') return '실행 여부 확인 안 됨';
   return r.error?.message ?? '아직 안전한 상태가 아니에요.';
 }
 
@@ -68,7 +69,7 @@ export default function OutingPartial() {
 
         <Card tone="warning">
           <Text variant="semibold18">
-            {problem ? problemTitle(problem) : (request?.message ?? '확인 중')}
+            {problem ? problemTitle(problem) : (request ? requestDisplayMessage(request) : '확인 중')}
           </Text>
           <Text variant="regular16" color={colors.white.darker}>
             {problem ? problemDetail(problem) : (request?.error?.message ?? '')}
@@ -107,8 +108,8 @@ export default function OutingPartial() {
         <Card tone="muted" style={styles.note}>
           <Text variant="semibold16" color={colors.white.darker}>
             {problemLabel
-              ? `완료된 작업은 되돌리지 않고,\n확인되지 않은 ${problemLabel}만 따로 처리합니다.`
-              : '완료된 작업은 되돌리지 않습니다.'}
+              ? `${problemLabel}만 다시 확인해요. 완료된 작업은 유지돼요.`
+              : '완료된 작업은 유지돼요.'}
           </Text>
         </Card>
       </ScrollView>

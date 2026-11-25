@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { setReplyTarget, useVisibleRequest } from '@/stores/requestUi';
 import { REQUEST_STATUS_LABELS } from '@/utils/request';
-import { needsRequestDialog } from '@/utils/requestPresentation';
+import { needsRequestDialog, requestDisplayMessage } from '@/utils/requestPresentation';
 import { colors } from '@/constants/Colors';
 import { useContrastStyles } from '@/hooks/useContrast';
 import { useSpeakResult } from '@/hooks/useSpeakResult';
@@ -55,11 +55,11 @@ function RequestContent({ request, submitting, submitError, onClose, onReplay, b
       <View style={styles.inline} accessibilityLiveRegion="polite">
         <ScrollView contentContainerStyle={styles.content}>
           <Text variant="regular20">{submitError ?? request?.lost_message ?? (request?.status === 'succeeded' && request.results.length === 1
-            ? REQUEST_STATUS_LABELS[request.status] : request?.message)
+            ? REQUEST_STATUS_LABELS[request.status] : request ? requestDisplayMessage(request) : null)
             ?? (submitting ? '요청을 보내는 중이에요' : '확인 중이에요')}</Text>
           {request && !submitError && request.results.length > 0 && <DeviceResultList results={request.results} />}
           {!submitting && onReplay && request?.message &&
-            <Button label="결과 음성으로 듣기" variant="outline" onPress={onReplay} />}
+            <Button label="음성으로 듣기" variant="outline" onPress={onReplay} />}
         </ScrollView>
       </View>
     );
@@ -79,7 +79,7 @@ function RequestContent({ request, submitting, submitError, onClose, onReplay, b
               <Button label="말로 답하기" variant="outline" onPress={onVoiceReply} />
             )}
             {!submitting && onReplay && request?.message && (
-              <Button label="결과 음성으로 듣기" variant="outline" onPress={onReplay} />
+              <Button label="음성으로 듣기" variant="outline" onPress={onReplay} />
             )}
             {!submitting && <Button label="닫기" variant="outline" onPress={onClose} />}
           </ScrollView>
