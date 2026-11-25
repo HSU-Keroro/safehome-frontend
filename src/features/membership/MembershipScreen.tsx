@@ -30,9 +30,10 @@ const onlyNumber = (text: string) => text.replace(/[^0-9.]/g, '');
 
 type Props = {
   onSubmit: (form: SignupForm) => void;
+  onStartDemo?: () => void;
 };
 
-export function MembershipScreen({ onSubmit }: Props) {
+export function MembershipScreen({ onSubmit, onStartDemo }: Props) {
   const styles = useContrastStyles(baseStyles);
   const [form, setForm] = useState(INITIAL_FORM);
 
@@ -66,6 +67,10 @@ export function MembershipScreen({ onSubmit }: Props) {
               *은 필수 입력 사항입니다.
             </Text>
           </View>
+
+          {__DEV__ && onStartDemo && (
+            <Button label="정순옥 시연으로 시작" variant="outline" onPress={onStartDemo} />
+          )}
 
           <FormField label="이름" required>
             <UnderlineInput value={form.name} onChangeText={(v) => update('name', v)} />
